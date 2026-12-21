@@ -1,36 +1,150 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ViewFlow — Real Estate CRM (Frontend)
 
-## Getting Started
+ViewFlow is a real estate CRM and viewing-calendar web app for agencies and
+agents. It brings properties, leads, viewing appointments, follow-up tasks and
+subscription billing into one dashboard, with a public booking page that lets
+clients book a property viewing themselves.
 
-First, run the development server:
+This repository is the **frontend**. It talks to the companion API server in
+[viewflow-server](https://github.com/fahmidurshanto/viewflow-server), which
+must be running for login, data and billing to work.
+
+## Features
+
+- **Landing page + auth** — marketing landing view with register / login
+  (session handled by the API via an HttpOnly cookie).
+- **Overview dashboard** — headline metrics from the analytics API
+  (properties, leads, viewings, conversion) with quick navigation.
+- **Properties** — list, search and filter properties (sale/rent, type,
+  status), create/edit/delete listings, upload property images, and share a
+  public booking link per property.
+- **Lead pipeline** — visual board of leads by stage
+  (Enquiry → Contacted → Viewing → Offer → Closed), lead details, notes and
+  activity history.
+- **Viewing calendar** — schedule viewings, see availability, update viewing
+  status and record feedback. The API rejects double-bookings for the same
+  slot.
+- **Tasks & follow-ups** — create and track tasks with priority, due date and
+  links to a lead or property.
+- **Notifications** — activity feed with unread state (bookings, stage
+  changes, reminders).
+- **Plans & billing** — Starter / Growth / Enterprise plans with monthly or
+  yearly billing through Stripe Checkout, plus the Stripe billing portal.
+  Plan limits (e.g. property count, WhatsApp, PDF export) gate features in
+  the UI.
+- **Settings & integrations** — agency profile, email/WhatsApp reminder
+  templates and toggles, and test-send buttons.
+- **Exports** — CSV export and printable PDF-style reports.
+- **In-app docs** — interactive documentation view, also reachable at
+  `/docs`.
+- **Dark / light theme** throughout, with toast notifications.
+
+## Tech stack
+
+| Area | Choice |
+| --- | --- |
+| Framework | Next.js 16.4 (App Router, Turbopack) |
+| UI | React 19, TypeScript, Tailwind CSS 4 |
+| Icons / toasts | lucide-react, sonner |
+| Dates | date-fns |
+| Utilities | clsx, tailwind-merge |
+| Lint | ESLint 9 (eslint-config-next) |
+
+## Pages and views
+
+The dashboard is a single-page shell at `/`: signed-out visitors see the
+landing view, signed-in users get the app with sidebar tabs.
+
+| Route / tab | What it shows |
+| --- | --- |
+| `/` — Landing | Marketing page with login/register |
+| `/` — Dashboard | Overview metrics |
+| `/` — Properties | Property listings and management |
+| `/` — Lead Pipeline | Leads board by stage |
+| `/` — Viewing Calendar | Scheduled viewings |
+| `/` — Tasks & Follow-ups | Task list |
+| `/` — Plans & Billing | Subscription plans and Stripe billing |
+| `/` — Settings & Integrations | Agency and reminder settings |
+| `/` — Docs | In-app documentation |
+| `/book/[propertyId]` | Public viewing-booking page for one property |
+| `/docs` | Documentation page |
+
+## Getting started
+
+Prerequisites: Node.js and npm, plus the
+[viewflow-server](https://github.com/fahmidurshanto/viewflow-server) API
+running (default `http://localhost:5000`).
 
 ```bash
+git clone https://github.com/fahmidurshanto/viewflow.git
+cd viewflow
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Create a `.env.local` file if the API is not on the default address:
 
-## Learn More
+| Variable | Required | Description |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | No | Base URL of the ViewFlow API, including `/api`. Defaults to `http://localhost:5000/api`. |
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server (port 3000) |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+There is no automated test suite in this repository yet.
 
-## Deploy on Vercel
+## Project structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```text
+app/          Routes: / (landing + dashboard shell), /book/[propertyId], /docs
+components/   Views (Dashboard, Properties, Pipeline, Calendar, Tasks,
+              Pricing, Settings, Docs, Landing) and shared UI
+context/      AuthContext, ThemeContext
+hooks/        usePlanAccess (plan feature gating)
+lib/          api.ts (API client), plans.ts (plan tiers), exportUtils.ts
+types/        Shared TypeScript types (Property, Lead, Viewing, Task, ...)
+public/       Static assets
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## How it connects to the API
+
+All data goes through `lib/api.ts`, a small `fetch` wrapper that sends
+credentials (`credentials: 'include'`) so the API's HttpOnly session cookie
+is used. Endpoints used include `/auth`, `/properties`, `/leads`,
+`/viewings` (including `/viewings/public-book` for the public booking page),
+`/tasks`, `/analytics`, `/settings`, `/activities`, `/upload` and
+`/payment` (Stripe checkout/portal). See the
+[server README](https://github.com/fahmidurshanto/viewflow-server) for the
+full API reference.
+
+## Plans
+
+| Plan | Monthly | Yearly (per month) | Highlights |
+| --- | --- | --- | --- |
+| Starter | $29 | $23 | Up to 15 properties, lead pipeline |
+| Growth | $79 | $63 | Unlimited properties, WhatsApp reminders, PDF export, custom templates |
+| Enterprise | $199 | $159 | Everything in Growth, plus whitelabel |
+
+## Deployment notes
+
+- Build with `npm run build` and serve with `npm run start`, or deploy to any
+  Next.js host.
+- Set `NEXT_PUBLIC_API_URL` to the deployed API URL **before** building —
+  it is inlined into the client bundle.
+- The API's `FRONTEND_URL` must match this app's origin, because the API
+  uses credentialed CORS and cookies.
+
+## Companion repository
+
+- Backend API: [viewflow-server](https://github.com/fahmidurshanto/viewflow-server)
+  (Express 5 + MongoDB)
