@@ -84,20 +84,8 @@ export const PricingView: React.FC = () => {
         return;
       }
 
-      // 2. If Stripe keys are not yet configured on server, fallback to instant update with notification
-      if (res && res.error && res.error.includes('Stripe Secret Key')) {
-        toast.info('Stripe key is in setup mode: activating plan directly for testing...');
-        const directRes = await api.updateSubscription({ plan, billingCycle });
-        if (directRes && directRes.success) {
-          setSelectedPlan(plan);
-          if (updateUser) {
-            updateUser({ subscriptionPlan: plan, subscriptionBillingCycle: billingCycle });
-          }
-          toast.success(`Plan updated to ${plan} (${billingCycle})!`);
-          return;
-        }
-      }
-
+      // No direct activation fallback: a plan changes only after a verified
+      // Stripe payment. Surface the server error honestly.
       toast.error(res?.error || 'Failed to initialize Stripe checkout');
     } catch (err: any) {
       toast.error(err.message || 'Error processing checkout');
