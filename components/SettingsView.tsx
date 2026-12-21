@@ -236,7 +236,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
         setWhatsAppTestResult({
           success: true,
           message: res.simulated
-            ? '✓ WhatsApp alert simulated! Add WHATSAPP_API_KEY in .env for live messages.'
+            ? '✓ WhatsApp alert simulated! Add WHATSAPP_ACCESS_TOKEN & WHATSAPP_PHONE_NUMBER_ID in .env for live messages.'
             : '✓ Real WhatsApp notification dispatched directly to mobile!'
         });
       } else {
