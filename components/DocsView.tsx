@@ -220,7 +220,7 @@ export const DocsView: React.FC<DocsViewProps> = ({ onNavigateTab }) => {
                   <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 list-disc list-inside">
                     <li><strong>Starter Plan:</strong> Up to 15 active property listings. The quota progress banner at the top shows real-time capacity.</li>
                     <li><strong>Growth Agency Plan:</strong> Unlimited active property listings.</li>
-                    <li><strong>Enterprise Plan:</strong> Unlimited listings + Whitelabel branding.</li>
+                    <li><strong>Enterprise Plan:</strong> Unlimited listings + all Growth features.</li>
                   </ul>
                 </div>
 

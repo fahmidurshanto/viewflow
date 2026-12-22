@@ -480,7 +480,7 @@ Please let me know if you need any directions or have questions prior to our vis
               <div className="p-3.5 rounded-xl bg-slate-800/40 border border-slate-700/50 flex gap-3">
                 <CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
                 <div className="text-xs">
-                  <div className="font-semibold text-white">SMS / Email Reminders</div>
+                  <div className="font-semibold text-white">WhatsApp / Email Reminders</div>
                   <div className="text-slate-400 mt-0.5">
                     Background cron checks viewings every 10 minutes to notify buyers before visits.
                   </div>

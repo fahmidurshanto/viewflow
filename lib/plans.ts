@@ -10,7 +10,6 @@ export interface PlanFeatures {
   allowPdfExport: boolean;
   allowCustomTemplates: boolean;
   allowFeedbackOffers: boolean;
-  whitelabel: boolean;
 }
 
 export const PLAN_CONFIGS: Record<PlanTier, PlanFeatures> = {
@@ -22,7 +21,6 @@ export const PLAN_CONFIGS: Record<PlanTier, PlanFeatures> = {
     allowPdfExport: false,
     allowCustomTemplates: false,
     allowFeedbackOffers: false,
-    whitelabel: false,
   },
   Growth: {
     name: 'Growth',
@@ -32,7 +30,6 @@ export const PLAN_CONFIGS: Record<PlanTier, PlanFeatures> = {
     allowPdfExport: true,
     allowCustomTemplates: true,
     allowFeedbackOffers: true,
-    whitelabel: false,
   },
   Enterprise: {
     name: 'Enterprise',
@@ -42,7 +39,6 @@ export const PLAN_CONFIGS: Record<PlanTier, PlanFeatures> = {
     allowPdfExport: true,
     allowCustomTemplates: true,
     allowFeedbackOffers: true,
-    whitelabel: true,
   },
 };
 

@@ -132,7 +132,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onLoginSuccess }) => {
               <CheckCircle2 className="w-4 h-4 text-blue-500" /> Double-Booking Collision Guard
             </span>
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-purple-500" /> SMS & Email Automated Alerts
+              <CheckCircle2 className="w-4 h-4 text-purple-500" /> WhatsApp & Email Automated Alerts
             </span>
           </div>
         </div>
@@ -181,7 +181,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onLoginSuccess }) => {
               Invest in higher viewing conversions
             </h2>
             <p className="text-sm opacity-75">
-              Choose the right plan for your agency. Every plan includes a 14-day free trial with zero setup fees.
+              Choose the right plan for your agency. Every plan includes a 30-day free trial with zero setup fees.
             </p>
 
             {/* Monthly / Annual Toggle */}
@@ -250,7 +250,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onLoginSuccess }) => {
                 onClick={() => setShowModal(true)}
                 className="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs tracking-wide border border-slate-700 hover:border-blue-500/50 transition-all cursor-pointer shadow-sm active:scale-95"
               >
-                Start 14-Day Free Trial
+                Start 30-Day Free Trial
               </button>
             </div>
 
@@ -313,11 +313,11 @@ export const LandingView: React.FC<LandingViewProps> = ({ onLoginSuccess }) => {
                 </div>
                 <div className="pt-2 border-t border-slate-700/40">
                   <ul className="space-y-2.5 text-xs">
-                    <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0" /> Unlimited Team Agent Seats</li>
-                    <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0" /> Custom Domain & Whitelabel Branding</li>
+                    <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0" /> Unlimited Property Listings</li>
+                    <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0" /> Automated WhatsApp & Email Alerts</li>
                     <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0" /> Executive CSV & PDF Exports</li>
                     <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0" /> High-volume Gmail SMTP Dispatch</li>
-                    <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0" /> Dedicated Account Manager & 24/7 SLA</li>
+                    <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0" /> Custom Templates & Feedback Loop</li>
                   </ul>
                 </div>
               </div>

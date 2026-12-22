@@ -260,7 +260,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ data, onNavigateTa
 
           <div className="mt-6 pt-4 border-t border-slate-800/80 text-center">
             <p className="text-xs text-slate-400">
-              💡 Automated email/SMS sent 2 hrs before viewing.
+              💡 Automated email/WhatsApp reminders sent before viewing.
             </p>
           </div>
         </div>

@@ -348,11 +348,11 @@ export const PricingView: React.FC = () => {
 
             <div className="pt-3 border-t border-slate-800">
               <ul className="space-y-2.5 text-xs text-slate-300">
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Unlimited Team Agent Seats</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Custom Domain & Whitelabel Branding</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Unlimited Property Listings</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Automated WhatsApp & Email Alerts</li>
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Executive CSV & PDF Exports</li>
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Dedicated High-Volume Gmail SMTP</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> 24/7 Dedicated Support SLA</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Custom Templates & Feedback Loop</li>
               </ul>
             </div>
           </div>
