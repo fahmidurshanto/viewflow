@@ -61,10 +61,11 @@ export const PricingView: React.FC = () => {
             }
             toast.success(`🎉 Payment verified! Your ${res.plan} Plan is now active!`);
           } else {
-            toast.success('Payment received! Subscription updating...');
+            toast.error('Payment could not be verified yet. Please refresh or contact support if your plan does not update.');
           }
         }).catch((err) => {
           console.error('Error verifying checkout session:', err);
+          toast.error(err.message || 'Payment verification failed. Please refresh or contact support.');
         });
       } else if (params.get('canceled') === 'true') {
         toast.info('Checkout canceled. Your subscription plan was not changed.');

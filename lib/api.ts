@@ -1,6 +1,34 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
 /**
+ * Parse a response body and throw on HTTP errors, so callers' catch blocks
+ * run (and success toasts only fire on real success) instead of an error
+ * payload being treated as a successful result.
+ */
+const parseResponse = async (res: Response) => {
+  const text = await res.text();
+  let data: any = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = null;
+    }
+  }
+
+  if (!res.ok) {
+    const message =
+      (data && (data.error || data.message)) ||
+      `Request failed (${res.status})`;
+    const error = new Error(message) as Error & { status?: number };
+    error.status = res.status;
+    throw error;
+  }
+
+  return data;
+};
+
+/**
  * Standard fetch wrapper that automatically sends credentials (HttpOnly cookies)
  * and optional Bearer token fallback.
  */
@@ -16,7 +44,7 @@ const request = async (endpoint: string, options: RequestInit = {}) => {
     headers
   });
 
-  return res.json();
+  return parseResponse(res);
 };
 
 export const api = {
@@ -53,7 +81,7 @@ export const api = {
       credentials: 'include',
       body: formData
     });
-    return res.json();
+    return parseResponse(res);
   },
 
   // Analytics
