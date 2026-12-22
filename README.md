@@ -46,8 +46,6 @@ must be running for login, data and billing to work.
 | Framework | Next.js 16.4 (App Router, Turbopack) |
 | UI | React 19, TypeScript, Tailwind CSS 4 |
 | Icons / toasts | lucide-react, sonner |
-| Dates | date-fns |
-| Utilities | clsx, tailwind-merge |
 | Lint | ESLint 9 (eslint-config-next) |
 
 ## Pages and views
