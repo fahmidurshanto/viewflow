@@ -71,14 +71,14 @@ landing view, signed-in users get the app with sidebar tabs.
 
 ## Getting started
 
-Prerequisites: Node.js and npm, plus the
+Prerequisites: Node.js 20+ (see `.nvmrc`) and npm, plus the
 [viewflow-server](https://github.com/fahmidurshanto/viewflow-server) API
 running (default `http://localhost:5000`).
 
 ```bash
 git clone https://github.com/fahmidurshanto/viewflow.git
 cd viewflow
-npm install
+npm ci
 npm run dev
 ```
 
@@ -162,7 +162,7 @@ This is the setup the live demo runs on.
 ```bash
 git clone https://github.com/fahmidurshanto/viewflow.git
 cd viewflow
-npm install
+npm ci
 NEXT_PUBLIC_API_URL=https://api.example.com/api npm run build
 npm run start        # serves on port 3000
 ```
