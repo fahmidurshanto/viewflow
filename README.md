@@ -133,16 +133,43 @@ full API reference.
 | --- | --- | --- | --- |
 | Starter | $29 | $23 | Up to 15 properties, lead pipeline |
 | Growth | $79 | $63 | Unlimited properties, WhatsApp reminders, PDF export, custom templates |
-| Enterprise | $199 | $159 | Everything in Growth, plus whitelabel |
+| Enterprise | $199 | $159 | Everything in Growth, highest limits |
 
-## Deployment notes
+## Deployment
 
-- Build with `npm run build` and serve with `npm run start`, or deploy to any
-  Next.js host.
-- Set `NEXT_PUBLIC_API_URL` to the deployed API URL **before** building —
-  it is inlined into the client bundle.
-- The API's `FRONTEND_URL` must match this app's origin, because the API
-  uses credentialed CORS and cookies.
+Two supported routes. In both, set `NEXT_PUBLIC_API_URL` to the deployed
+API URL (including `/api`) **before** building — it is inlined into the
+client bundle — and set the API's `FRONTEND_URL` to this app's origin,
+because the API uses credentialed CORS and cookies.
+
+### Route A — Vercel (frontend) + cPanel/Passenger hosting (API)
+
+This is the setup the live demo runs on.
+
+1. Deploy the API first (see the server README, Route A) and note its URL,
+   e.g. `https://api.example.com`.
+2. In Vercel: Add New → Project → import this repository. Framework
+   preset: Next.js (auto-detected), root directory `./`.
+3. Add the environment variable
+   `NEXT_PUBLIC_API_URL=https://api.example.com/api` for Production (and
+   Preview if you use preview deployments), then Deploy.
+4. Set `FRONTEND_URL=https://<your-vercel-domain>` in the API's `.env`
+   and restart the API (on Passenger hosting:
+   `mkdir -p tmp && touch tmp/restart.txt` in the API folder).
+
+### Route B — VPS / Docker / local
+
+```bash
+git clone https://github.com/fahmidurshanto/viewflow.git
+cd viewflow
+npm install
+NEXT_PUBLIC_API_URL=https://api.example.com/api npm run build
+npm run start        # serves on port 3000
+```
+
+Put it behind your reverse proxy (nginx/Caddy) with HTTPS, or run the same
+commands in a Node 20+ container. For local development, `npm run dev`
+with the API on `http://localhost:5000` needs no environment variable.
 
 ## Companion repository
 
