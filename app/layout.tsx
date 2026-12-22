@@ -28,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         {children}
         <Toaster richColors position="top-right" closeButton />
+              <script src="https://vibe96.com/js/v96-demo.js" defer></script>
       </body>
     </html>
   );
