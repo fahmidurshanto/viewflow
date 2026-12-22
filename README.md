@@ -43,7 +43,7 @@ must be running for login, data and billing to work.
 
 | Area | Choice |
 | --- | --- |
-| Framework | Next.js 16.4 (App Router, Turbopack) |
+| Framework | Next.js 16.5 (App Router, Turbopack) |
 | UI | React 19, TypeScript, Tailwind CSS 4 |
 | Icons / toasts | lucide-react, sonner |
 | Lint | ESLint 9 (eslint-config-next) |
