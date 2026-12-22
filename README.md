@@ -109,7 +109,8 @@ components/   Views (Dashboard, Properties, Pipeline, Calendar, Tasks,
               Pricing, Settings, Docs, Landing) and shared UI
 context/      AuthContext, ThemeContext
 hooks/        usePlanAccess (plan feature gating)
-lib/          api.ts (API client), plans.ts (plan tiers), exportUtils.ts
+lib/          api.ts (API client), plans.ts (plan tiers), exportUtils.ts,
+              templateTokens.ts (reminder template placeholders)
 types/        Shared TypeScript types (Property, Lead, Viewing, Task, ...)
 public/       Static assets
 ```

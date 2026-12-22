@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
+import { getTemplateTokens } from '@/lib/templateTokens';
 import { usePlanAccess } from '@/hooks/usePlanAccess';
 import { UpgradeModal } from '@/components/UpgradeModal';
 
@@ -81,18 +82,8 @@ If you need to reschedule or have any questions ahead of time, please reply dire
   const [emailTestResult, setEmailTestResult] = useState<{ success: boolean; message: string } | null>(null);
   const [whatsAppTestResult, setWhatsAppTestResult] = useState<{ success: boolean; message: string } | null>(null);
 
-  // Available Placeholders
-  const placeholders = [
-    { token: '{clientName}', label: 'Client Name', sample: 'Sarah Jenkins' },
-    { token: '{propertyTitle}', label: 'Property Title', sample: 'Modern Waterfront Luxury Villa' },
-    { token: '{viewingDate}', label: 'Viewing Date', sample: 'Tomorrow (Wed, Oct 22)' },
-    { token: '{viewingTime}', label: 'Viewing Time', sample: '10:00 AM' },
-    { token: '{duration}', label: 'Duration', sample: '45 mins' },
-    { token: '{location}', label: 'Address / City', sample: '124 Marina Blvd, Miami, FL' },
-    { token: '{agencyName}', label: 'Agency Name', sample: config.agencyName || 'ViewFlow Premier Real Estate' },
-    { token: '{agentPhone}', label: 'Agent Phone', sample: config.agentPhone || '+1 (555) 019-2834' },
-    { token: '{emailSignature}', label: 'Email Signature', sample: config.emailSignature || 'Best regards,\nViewFlow Team' }
-  ];
+  // Available Placeholders (see lib/templateTokens.ts)
+  const placeholders = getTemplateTokens(config);
 
   // Helper to render live preview string
   const renderPreview = (text: string) => {
