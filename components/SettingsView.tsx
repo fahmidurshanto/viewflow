@@ -257,12 +257,6 @@ If you need to reschedule or have any questions ahead of time, please reply dire
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div>
-        <h2 className="text-2xl font-bold text-slate-950 dark:text-white tracking-tight">Agency Settings & Notifications</h2>
-        <p className="text-slate-400 text-sm">
-          Customize your agency brand, contact information, and automated client messaging preferences.
-        </p>
-      </div>
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* 1. Agency & Agent Branding */}

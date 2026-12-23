@@ -33,6 +33,17 @@ import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 import { Property, Lead, Viewing, Task, DashboardMetrics } from '@/types';
 
+const PAGE_META: Record<string, { title: string; subtitle: string }> = {
+  dashboard: { title: 'Overview Dashboard', subtitle: 'Live updates, appointments, and client communications' },
+  properties: { title: 'Property Listings', subtitle: 'Manage your real estate portfolio, edit details, and copy booking links.' },
+  pipeline: { title: 'Lead Pipeline', subtitle: 'Drag deals between columns or click any prospect for full interaction logs.' },
+  calendar: { title: 'Viewing Calendar', subtitle: 'Schedule property tours and prevent double bookings automatically.' },
+  tasks: { title: 'Tasks & Follow-ups', subtitle: 'Never miss a follow-up call, contract signing, or client inquiry.' },
+  pricing: { title: 'Billing & Subscription Plans', subtitle: 'Manage your agency subscription tier, billing frequency, and feature allowances.' },
+  settings: { title: 'Agency Settings & Notifications', subtitle: 'Customize your agency brand, contact information, and automated client messaging preferences.' },
+  docs: { title: 'Documentation', subtitle: 'Guides for properties, pipeline, calendar, billing, and integrations.' },
+};
+
 function MainApp() {
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [loading, setLoading] = useState<boolean>(true);
@@ -180,13 +191,13 @@ function MainApp() {
       {/* Main Content Area */}
       <main className="app-main flex-1 p-3.5 sm:p-6 md:p-8 pb-24 md:pb-8 w-full min-w-0 overflow-y-auto">
         {/* Desktop Top Header Bar */}
-        <div className="app-page-header hidden md:flex items-center justify-between pb-6 mb-6 border-b border-slate-200 dark:border-slate-800/60">
+        <div className="app-page-header hidden md:flex items-center justify-between pb-4 mb-5 border-b border-slate-200 dark:border-slate-800/60">
           <div>
-            <h1 className="text-2xl font-black text-slate-950 dark:text-white tracking-tight capitalize">
-              {activeTab === 'dashboard' ? 'Overview Dashboard' : activeTab.replace('-', ' ')}
+            <h1 className="text-2xl font-black text-slate-950 dark:text-white tracking-tight">
+              {PAGE_META[activeTab]?.title ?? activeTab.replace('-', ' ')}
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Live updates, appointments, and client communications
+              {PAGE_META[activeTab]?.subtitle ?? ''}
             </p>
           </div>
 

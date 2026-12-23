@@ -4,13 +4,13 @@ import React from 'react';
 import Link from 'next/link';
 import { Compass, ArrowLeft, Sun, Moon } from 'lucide-react';
 import { DocsView } from '@/components/DocsView';
-import { useTheme } from '@/context/ThemeContext';
+import { ThemeProvider, useTheme } from '@/context/ThemeContext';
 
-export default function DocsPage() {
+function DocsPageContent() {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <div className="min-h-screen selection:bg-blue-600 selection:text-white transition-colors duration-200 flex flex-col">
+    <div className="app-shell min-h-screen selection:bg-blue-600 selection:text-white transition-colors duration-200 flex flex-col text-slate-900 dark:text-slate-100">
       {/* Top Header */}
       <header className="glass-panel sticky top-0 z-40 px-4 sm:px-6 py-3 sm:py-4 border-b">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
@@ -67,3 +67,10 @@ export default function DocsPage() {
   );
 }
 
+export default function DocsPage() {
+  return (
+    <ThemeProvider>
+      <DocsPageContent />
+    </ThemeProvider>
+  );
+}

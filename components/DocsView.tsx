@@ -153,7 +153,7 @@ export const DocsView: React.FC<DocsViewProps> = ({ onNavigateTab }) => {
                     Copy the public booking link for any property. Prospective buyers can select viewing slots on their phone or desktop.
                   </p>
                   <div className="text-[11px] font-mono bg-white dark:bg-slate-900 px-2 py-1 rounded border border-slate-200 dark:border-slate-800 text-slate-500">
-                    /property/[property-id]
+                    /book/[propertyId]
                   </div>
                 </div>
 
@@ -163,7 +163,7 @@ export const DocsView: React.FC<DocsViewProps> = ({ onNavigateTab }) => {
                   </div>
                   <h3 className="font-bold text-sm text-slate-900 dark:text-white">Track Kanban Progression</h3>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Booked buyers automatically appear under "Viewing Arranged". Drag cards to "Offer Submitted" and "Closed" as deals progress.
+                    Booked buyers automatically appear under "Viewing Scheduled". Drag cards to "Offer Made" and "Closed Deal" as deals progress.
                   </p>
                   {onNavigateTab && (
                     <button
@@ -257,11 +257,11 @@ export const DocsView: React.FC<DocsViewProps> = ({ onNavigateTab }) => {
 
               <div className="space-y-3">
                 {[
-                  { stage: '1. New Leads', desc: 'Inquiries submitted through client booking forms or manually added by agents.' },
+                  { stage: '1. New Enquiries', desc: 'Inquiries submitted through client booking forms or manually added by agents.' },
                   { stage: '2. Contacted', desc: 'Agent has reached out via phone, WhatsApp, or email to qualify buyer interest.' },
-                  { stage: '3. Viewing Arranged', desc: 'A tour date and time slot has been set on the calendar.' },
-                  { stage: '4. Offer Submitted', desc: 'The buyer has made a formal price proposal on the property.' },
-                  { stage: '5. Deal Won / Closed', desc: 'Contracts signed and deposit collected.' }
+                  { stage: '3. Viewing Scheduled', desc: 'A tour date and time slot has been set on the calendar.' },
+                  { stage: '4. Offer Made', desc: 'The buyer has made a formal price proposal on the property.' },
+                  { stage: '5. Closed Deal', desc: 'Contracts signed and deposit collected.' }
                 ].map((item, idx) => (
                   <div key={idx} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/80 flex items-start gap-3">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
@@ -418,7 +418,7 @@ export const DocsView: React.FC<DocsViewProps> = ({ onNavigateTab }) => {
                     Can prospective clients book tours without creating an account?
                   </div>
                   <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Yes! The public property booking page (`/property/:id`) allows any prospective buyer to select an available time and submit contact info without needing a login.
+                    Yes! The public property booking page (`/book/[propertyId]`) allows any prospective buyer to select an available time and submit contact info without needing a login.
                   </p>
                 </div>
 

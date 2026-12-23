@@ -118,13 +118,7 @@ export const PricingView: React.FC = () => {
   return (
     <div className="space-y-6 max-w-5xl">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-950 dark:text-white tracking-tight">Billing & Subscription Plans</h2>
-          <p className="text-slate-400 text-sm">
-            Manage your agency subscription tier, billing frequency, and feature allowances.
-          </p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4">
 
         {/* Billing Cycle Switch */}
         <div className="flex items-center bg-slate-900/80 p-1 rounded-2xl border border-slate-800 self-start sm:self-auto shadow-inner">
@@ -174,9 +168,11 @@ export const PricingView: React.FC = () => {
                 {isTrial ? `30-Day Free Trial (${selectedPlan} Tier)` : `Current Active Tier: ${selectedPlan}`}
               </span>
               {isTrial ? (
-                <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">
-                  {isTrialExpired ? 'Trial Expired' : `${trialDaysLeft} Days Remaining`}
-                </span>
+                isTrialExpired ? (
+                  <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/30">
+                    Trial Expired
+                  </span>
+                ) : null
               ) : (
                 <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                   Active

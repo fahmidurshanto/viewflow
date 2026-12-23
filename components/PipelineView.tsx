@@ -88,6 +88,17 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
     setOptimisticLeads(leads);
   }, [leads]);
 
+  React.useEffect(() => {
+    if (!selectedLead && !showAddLeadModal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setSelectedLead(null);
+      setShowAddLeadModal(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [selectedLead, showAddLeadModal]);
+
   // Form State
   const [newLeadForm, setNewLeadForm] = useState({
     name: '',
@@ -100,8 +111,18 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
     source: 'Website'
   });
 
-  // Pipeline Metrics
-  const totalPipelineValue = optimisticLeads.reduce((acc, lead) => acc + (lead.budget || 0), 0);
+  // Pipeline Metrics — monthly rent budgets must never be summed into sale value.
+  // Leads have no explicit buy/rent intent field, and interested-property type
+  // misclassifies sale-sized budgets linked to rentals, so rent is detected by
+  // budget size: a positive budget up to $10k is treated as monthly rent.
+  const isRentLead = (lead: Lead) =>
+    (lead.budget || 0) > 0 && (lead.budget || 0) <= 10000;
+  const salePipelineValue = optimisticLeads
+    .filter((lead) => !isRentLead(lead))
+    .reduce((acc, lead) => acc + (lead.budget || 0), 0);
+  const rentPipelineMonthly = optimisticLeads
+    .filter((lead) => isRentLead(lead))
+    .reduce((acc, lead) => acc + (lead.budget || 0), 0);
   const filteredLeads = optimisticLeads.filter(l => 
     l.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     l.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -248,16 +269,15 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-6 rounded-2xl bg-gradient-to-r from-white via-blue-50/80 to-indigo-50/80 dark:from-slate-900/80 dark:via-blue-950/30 dark:to-indigo-950/40 border border-slate-200 dark:border-slate-800/80 backdrop-blur-xl shadow-xl">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400">
+            <span className="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
               <Layers className="w-5 h-5" />
             </span>
-            <h2 className="text-2xl font-bold text-slate-950 dark:text-white tracking-tight">Lead Pipeline</h2>
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
-              Drag & Drop Ready
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
+              Drag &amp; Drop Ready
             </span>
           </div>
-          <p className="text-slate-400 text-xs sm:text-sm">
-            Interactive Kanban board. Drag deals between columns or click any prospect for full interaction logs.
+          <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm">
+            Drag deals between columns, or click a prospect&apos;s name for full interaction logs. Sale value and monthly rent potential are tracked separately.
           </p>
         </div>
 
@@ -268,12 +288,26 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
               <TrendingUp className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Pipeline Value</div>
-              <div className="text-sm font-extrabold text-emerald-400">
-                ${totalPipelineValue.toLocaleString()}
+              <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Sale Pipeline Value</div>
+              <div className="text-sm font-extrabold text-emerald-700 dark:text-emerald-400">
+                ${salePipelineValue.toLocaleString()}
               </div>
             </div>
           </div>
+
+          {rentPipelineMonthly > 0 && (
+            <div className="px-4 py-2 rounded-xl bg-white/85 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 flex items-center gap-3 shadow-sm">
+              <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-500">
+                <Building className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Rent Potential</div>
+                <div className="text-sm font-extrabold text-indigo-700 dark:text-indigo-300">
+                  ${rentPipelineMonthly.toLocaleString()}<span className="text-[10px] font-semibold text-slate-500">/mo</span>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Export CSV Button */}
           <button
@@ -324,15 +358,24 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
         </div>
       </div>
 
+      <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 lg:hidden">
+        Scroll sideways to see all five stages →
+      </p>
+
       {/* Enhanced Drag & Drop Kanban Board */}
-      <div 
+      <div
         ref={boardScrollRef}
-        className="w-full overflow-x-auto pb-4 pt-1 scrollbar-none pipeline-container"
+        className="w-full overflow-x-auto pb-4 pt-1 scrollbar-none pipeline-container snap-x lg:snap-none"
       >
-        <div className="flex items-start gap-4 min-w-max">
+        <div className="flex items-start gap-3 sm:gap-4 min-w-max lg:min-w-0 lg:w-full">
         {STAGES.map((col) => {
           const colLeads = filteredLeads.filter((l) => l.stage === col.id);
-          const colValue = colLeads.reduce((sum, lead) => sum + (lead.budget || 0), 0);
+          const colSaleValue = colLeads
+            .filter((lead) => !isRentLead(lead))
+            .reduce((sum, lead) => sum + (lead.budget || 0), 0);
+          const colRentMonthly = colLeads
+            .filter((lead) => isRentLead(lead))
+            .reduce((sum, lead) => sum + (lead.budget || 0), 0);
           const isDropTarget = activeDropStage === col.id && draggedLeadId !== null;
 
           return (
@@ -341,7 +384,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
                   onDragOver={(e) => handleDragOver(e, col.id)}
                   onDragLeave={(e) => handleDragLeave(e, col.id)}
                   onDrop={(e) => handleDrop(e, col.id)}
-                  className={`glass-panel p-4 rounded-2xl flex flex-col w-[290px] shrink-0 border transition-all duration-200 ${
+                  className={`glass-panel p-3.5 sm:p-4 rounded-2xl flex flex-col w-[82vw] max-w-[320px] sm:w-[290px] lg:w-auto lg:flex-1 lg:min-w-[198px] shrink-0 lg:shrink snap-start border transition-all duration-200 ${
                     isDropTarget
                       ? 'border-blue-500 shadow-xl shadow-blue-500/20 bg-blue-950/20 ring-2 ring-blue-500/40 scale-[1.01]'
                       : 'border-slate-800/80 hover:border-slate-700/80'
@@ -363,10 +406,18 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
                     </span>
                   </div>
 
-                  {/* Sub-header: Column Total Value */}
-                  <div className="text-[11px] text-slate-500 mb-3 px-1 flex justify-between items-center">
-                    <span>Total Potential:</span>
-                    <span className="font-semibold text-slate-300">${colValue.toLocaleString()}</span>
+                  {/* Sub-header: Column totals — sale and rent kept apart */}
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 mb-3 px-1 space-y-0.5">
+                    <div className="flex justify-between items-center gap-2">
+                      <span>Sale potential:</span>
+                      <span className="font-semibold text-slate-700 dark:text-slate-200">${colSaleValue.toLocaleString()}</span>
+                    </div>
+                    {colRentMonthly > 0 && (
+                      <div className="flex justify-between items-center gap-2">
+                        <span>Rent potential:</span>
+                        <span className="font-semibold text-indigo-700 dark:text-indigo-300">${colRentMonthly.toLocaleString()}/mo</span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Column Drop Zone / Cards List */}
@@ -403,9 +454,14 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
 
                             {/* Top row: Name & Source */}
                             <div className="flex items-start justify-between gap-2 pl-1">
-                              <span className="font-semibold text-sm text-white group-hover:text-blue-400 transition-colors line-clamp-1">
+                              <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); handleOpenLead(lead); }}
+                                aria-label={`Open ${lead.name} details and interaction history`}
+                                className="font-semibold text-sm text-slate-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-300 group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors line-clamp-1 text-left cursor-pointer underline-offset-2 hover:underline"
+                              >
                                 {lead.name}
-                              </span>
+                              </button>
                               <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 shrink-0">
                                 {lead.source || 'Website'}
                               </span>
@@ -415,14 +471,15 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
                             <div className="space-y-1.5 pl-1 text-xs">
                               <div className="flex items-center gap-1.5 text-slate-300">
                                 <DollarSign className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                                <span className="font-medium text-slate-200">
+                                <span className="font-medium text-slate-700 dark:text-slate-200">
                                   ${lead.budget ? lead.budget.toLocaleString() : 'Undisclosed'}
+                                  {isRentLead(lead) && lead.budget ? <span className="text-slate-500 dark:text-slate-400">/mo rent</span> : null}
                                 </span>
                               </div>
 
                               {lead.interestedProperty && (
-                                <div className="flex items-center gap-1.5 text-[11px] text-blue-400 line-clamp-1">
-                                  <Building className="w-3 h-3 shrink-0 text-blue-400/80" />
+                                <div className="flex items-center gap-1.5 text-[11px] font-medium text-blue-700 dark:text-blue-300 line-clamp-1">
+                                  <Building className="w-3 h-3 shrink-0 text-blue-600 dark:text-blue-300" />
                                   <span>{lead.interestedProperty.title}</span>
                                 </div>
                               )}
@@ -479,6 +536,8 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
                   </p>
                 </div>
                 <button
+                  type="button"
+                  aria-label="Close lead details"
                   onClick={() => setSelectedLead(null)}
                   className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
@@ -504,7 +563,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
                   <div className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                     <DollarSign className="w-3.5 h-3.5" />
                   </div>
-                  <span className="font-medium">Budget: ${selectedLead.budget?.toLocaleString() || 'N/A'}</span>
+                  <span className="font-medium">Budget: ${selectedLead.budget?.toLocaleString() || 'N/A'}{isRentLead(selectedLead) && selectedLead.budget ? '/mo (rent)' : ''}</span>
                 </div>
               </div>
 
@@ -600,7 +659,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="font-bold text-lg text-slate-900 dark:text-slate-950 dark:text-white">Add New Prospect</h3>
-              <button onClick={() => setShowAddLeadModal(false)} className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+              <button type="button" aria-label="Close dialog" onClick={() => setShowAddLeadModal(false)} className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>

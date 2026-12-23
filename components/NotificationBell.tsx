@@ -29,7 +29,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTa
   const fetchActivities = async () => {
     try {
       setLoading(true);
-      const res = await api.getActivities({ limit: 15 });
+      const res = await api.getActivities({ limit: 50 });
       if (res && Array.isArray(res.activities)) {
         setActivities(res.activities);
         // Calculate unread count reliably: prefer server unreadCount, fallback to counting activities with isRead !== true
@@ -67,10 +67,17 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTa
         setIsOpen(false);
       }
     };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
     if (isOpen) {
       document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleEscape);
     }
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
   }, [isOpen]);
 
   const handleMarkAllRead = async () => {
@@ -135,9 +142,9 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTa
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl glass-panel shadow-2xl border border-slate-700/80 overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-x-4 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150" role="dialog" aria-label="Notifications">
           {/* Header */}
-          <div className="p-3.5 px-4 border-b border-slate-800/80 flex items-center justify-between bg-slate-900/50">
+          <div className="p-3.5 px-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900">
             <div className="flex items-center gap-2">
               <span className="font-bold text-sm text-slate-950 dark:text-white">Notifications</span>
               {unreadCount > 0 ? (
@@ -165,7 +172,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTa
           </div>
 
           {/* Activity List */}
-          <div className="max-h-80 overflow-y-auto divide-y divide-slate-800/50">
+          <div className="max-h-[min(24rem,60vh)] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
             {loading && activities.length === 0 ? (
               <div className="py-8 text-center text-xs text-slate-400">Loading notifications...</div>
             ) : activities.length === 0 ? (
@@ -181,11 +188,11 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTa
                     e.stopPropagation();
                     handleItemClick(act);
                   }}
-                  className={`p-3.5 px-4 hover:bg-slate-800/40 transition-colors cursor-pointer flex gap-3 items-start relative group/item ${
+                  className={`p-3.5 px-4 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer flex gap-3 items-start relative group/item ${
                     !act.isRead ? 'bg-blue-600/10' : ''
                   }`}
                 >
-                  <div className="p-2 rounded-xl bg-slate-800/80 border border-slate-700/60 shrink-0 mt-0.5">
+                  <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0 mt-0.5">
                     {getActivityIcon(act.type)}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -202,7 +209,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTa
                         {new Date(act.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
-                    <p className={`text-[11px] line-clamp-2 leading-relaxed ${!act.isRead ? 'text-slate-200' : 'text-slate-400'}`}>
+                    <p className={`text-[11px] line-clamp-2 leading-relaxed ${!act.isRead ? 'text-slate-700 dark:text-slate-200' : 'text-slate-500 dark:text-slate-400'}`}>
                       {act.note}
                     </p>
                     {act.lead && (
@@ -217,7 +224,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTa
           </div>
 
           {/* Footer */}
-          <div className="p-2.5 bg-slate-900/60 border-t border-slate-800/80 text-center">
+          <div className="p-2.5 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 text-center">
             <button
               type="button"
               onMouseDown={(e) => {
@@ -233,6 +240,9 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTa
               <span>View Full Pipeline Activity</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </button>
+            <p className="text-[10px] text-slate-500 dark:text-slate-400 pb-1">
+              Showing {activities.length} most recent{unreadCount > 0 ? ` · ${unreadCount} unread` : ''}
+            </p>
           </div>
         </div>
       )}

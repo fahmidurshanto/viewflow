@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Plus,
   Search,
@@ -60,6 +60,19 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
   const [viewingDetailsProperty, setViewingDetailsProperty] = useState<Property | null>(null);
   
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!showAddModal && !editingProperty && !deletingProperty && !viewingDetailsProperty) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setShowAddModal(false);
+      setEditingProperty(null);
+      setDeletingProperty(null);
+      setViewingDetailsProperty(null);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [showAddModal, editingProperty, deletingProperty, viewingDetailsProperty]);
   const [uploading, setUploading] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
@@ -303,13 +316,7 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
       )}
 
       {/* Header & Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Property Listings</h2>
-          <p className="text-slate-500 dark:text-slate-400 text-sm">
-            Manage your real estate portfolio, edit details, and copy booking links.
-          </p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4">
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Export CSV */}
           <button
@@ -476,7 +483,7 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
                     ${property.price?.toLocaleString()}
                     {property.type === 'Rent' && <span className="text-xs font-normal text-slate-400">/mo</span>}
                   </span>
-                  <span className="text-xs text-blue-400 font-medium">
+                  <span className="text-xs text-blue-700 dark:text-blue-300 font-semibold">
                     {property.propertyType}
                   </span>
                 </div>
@@ -566,7 +573,7 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="font-bold text-lg text-slate-900 dark:text-white">Add New Property</h3>
-              <button onClick={() => setShowAddModal(false)} className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+              <button type="button" aria-label="Close dialog" onClick={() => setShowAddModal(false)} className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -804,7 +811,7 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
                 <Edit2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 <h3 className="font-bold text-lg text-slate-900 dark:text-white">Edit Property</h3>
               </div>
-              <button onClick={() => setEditingProperty(null)} className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+              <button type="button" aria-label="Close dialog" onClick={() => setEditingProperty(null)} className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1065,7 +1072,7 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
                   {viewingDetailsProperty.address?.street}, {viewingDetailsProperty.address?.city}, {viewingDetailsProperty.address?.state || 'USA'}
                 </p>
               </div>
-              <button onClick={() => setViewingDetailsProperty(null)} className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+              <button type="button" aria-label="Close dialog" onClick={() => setViewingDetailsProperty(null)} className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>

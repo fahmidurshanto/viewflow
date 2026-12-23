@@ -57,7 +57,7 @@ function PublicBookingContent() {
     tomorrow.setDate(tomorrow.getDate() + 1);
     return tomorrow.toISOString().split('T')[0];
   });
-  const [selectedSlot, setSelectedSlot] = useState<string>('10:00 AM');
+  const [selectedSlot, setSelectedSlot] = useState<string>('');
   const [selectedDuration, setSelectedDuration] = useState<number>(45);
   const [slots, setSlots] = useState<Array<{ time: string; available: boolean }>>(() =>
     DEFAULT_BUSINESS_SLOTS.map((t) => ({ time: t, available: true }))
@@ -103,13 +103,11 @@ function PublicBookingContent() {
         const res = await api.getViewingAvailability(propertyId, selectedDate);
         if (res.slots && Array.isArray(res.slots) && res.slots.length > 0) {
           setSlots(res.slots);
-          const currentValid = res.slots.find((s: any) => s.time === selectedSlot && s.available);
-          if (!currentValid) {
-            const firstAvailable = res.slots.find((s: any) => s.available);
-            if (firstAvailable) {
-              setSelectedSlot(firstAvailable.time);
-            }
-          }
+          // Never auto-select a slot: the visitor must choose explicitly.
+          // Only clear a previous choice if it is no longer available.
+          setSelectedSlot((prev) =>
+            prev && res.slots.some((s: any) => s.time === prev && s.available) ? prev : ''
+          );
         }
       } catch (err) {
         console.error('Failed to load slots:', err);
@@ -251,8 +249,8 @@ function PublicBookingContent() {
             {/* Verified Badge */}
             <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-emerald-500/20">
               <ShieldCheck className="w-4 h-4 shrink-0" />
-              <span className="hidden sm:inline font-semibold">Verified Agent</span>
-              <span className="sm:hidden font-semibold">Verified</span>
+              <span className="hidden sm:inline font-semibold">Direct Booking</span>
+              <span className="sm:hidden font-semibold">Direct</span>
             </div>
 
             {/* Light / Dark Mode Toggle Button */}
@@ -287,7 +285,7 @@ function PublicBookingContent() {
             </div>
             
             <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
-              Appointment Guaranteed
+              Appointment Confirmed
             </span>
             
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-3 mb-2">
@@ -310,7 +308,7 @@ function PublicBookingContent() {
                 <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-blue-500" /> Time:
                 </span>
-                <span className="font-bold text-slate-900 dark:text-white">{selectedSlot} ({selectedDuration} mins)</span>
+                <span className="font-bold text-slate-900 dark:text-white">{selectedSlot} ({selectedDuration} mins) · {Intl.DateTimeFormat().resolvedOptions().timeZone}</span>
               </div>
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
@@ -479,9 +477,9 @@ Could you please confirm the appointment? Looking forward to meeting you!`
                 <div className="p-3.5 rounded-2xl bg-blue-500/5 border border-blue-500/15 flex items-start gap-2.5 text-xs text-blue-800 dark:text-blue-300">
                   <CalendarCheck className="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400 mt-0.5" />
                   <div>
-                    <span className="font-bold block text-blue-900 dark:text-blue-200">Instant Double-Booking Protection</span>
+                    <span className="font-bold block text-blue-900 dark:text-blue-200">Availability checked before booking</span>
                     <span className="text-[11px] text-slate-600 dark:text-slate-400">
-                      Selecting your slot locks it immediately in the host calendar to ensure zero overlaps.
+                      Your chosen slot is checked against the agent calendar when you submit. If it was just taken, you will be asked to pick another time.
                     </span>
                   </div>
                 </div>
@@ -492,18 +490,22 @@ Could you please confirm the appointment? Looking forward to meeting you!`
             <div className="lg:col-span-7 bg-white/90 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xl backdrop-blur-md transition-all">
               
               <div className="border-b border-slate-200 dark:border-slate-800 pb-5 mb-6">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <CalendarIcon className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
-                    Schedule Your Private Tour
-                  </h2>
-                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                    Step 1 of 2
-                  </span>
-                </div>
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <CalendarIcon className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
+                  Schedule Your Private Tour
+                </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Pick your preferred date and slot. Our direct agent reservation system confirms in real time.
+                  Pick a date and time, add your contact details, then confirm — all on this page.
                 </p>
+                <ol className="flex flex-wrap items-center gap-2 mt-3" aria-label="Booking steps">
+                  <li className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${selectedSlot ? 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/40' : 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/40'}`}>
+                    1 · Date &amp; time{selectedSlot ? ` · ${selectedSlot}` : ''}
+                  </li>
+                  <li aria-hidden="true" className="text-slate-400 text-xs">→</li>
+                  <li className="text-[11px] font-semibold px-2.5 py-1 rounded-full border bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-600">
+                    2 · Your details
+                  </li>
+                </ol>
               </div>
 
               {bookingError && (
@@ -530,7 +532,7 @@ Could you please confirm the appointment? Looking forward to meeting you!`
                       required
                       min={new Date().toISOString().split('T')[0]}
                       value={selectedDate}
-                      onChange={(e) => setSelectedDate(e.target.value)}
+                      onChange={(e) => { setSelectedDate(e.target.value); setSelectedSlot(''); }}
                       className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium"
                     />
                   </div>
@@ -562,6 +564,10 @@ Could you please confirm the appointment? Looking forward to meeting you!`
                       {slots.filter(s => s.available).length} slots available
                     </span>
                   </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-2.5 flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    All times are in your local timezone ({Intl.DateTimeFormat().resolvedOptions().timeZone}). Please choose a slot to continue.
+                  </p>
 
                   {loadingSlots ? (
                     <div className="py-8 text-center text-xs text-slate-500 flex items-center justify-center gap-2 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border border-slate-200 dark:border-slate-800">
@@ -599,12 +605,9 @@ Could you please confirm the appointment? Looking forward to meeting you!`
 
                 {/* 3. Client Personal Information */}
                 <div className="pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3.5">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Your Contact & Arrival Info
-                    </h3>
-                    <span className="text-[10px] text-slate-500">Step 2 of 2</span>
-                  </div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    2 · Your Contact &amp; Arrival Info
+                  </h3>
 
                   <div>
                     <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
@@ -686,7 +689,7 @@ Could you please confirm the appointment? Looking forward to meeting you!`
                   ) : (
                     <>
                       <CheckCircle2 className="w-4 h-4" />
-                      <span>Confirm & Book Viewing ({selectedSlot})</span>
+                      <span>{selectedSlot ? `Confirm & Book Viewing (${selectedSlot})` : 'Select a time slot to continue'}</span>
                     </>
                   )}
                 </button>
@@ -700,7 +703,7 @@ Could you please confirm the appointment? Looking forward to meeting you!`
       <footer className="border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500 dark:text-slate-400 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xs">
         <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>Powered by <strong>ViewFlow CRM</strong> • Direct Agent Reservation Calendar</span>
-          <span className="text-[11px] text-slate-400">Guaranteed Protection • SSL Secured Booking</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">Confirmation is sent to your email after booking</span>
         </div>
       </footer>
     </div>

@@ -217,7 +217,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ data, onNavigateTa
               </div>
               <button
                 onClick={() => onNavigateTab('tasks')}
-                className="text-xs text-amber-400 hover:text-amber-300 font-semibold"
+                className="text-xs text-amber-700 dark:text-amber-300 hover:text-amber-800 dark:hover:text-amber-200 font-semibold underline-offset-2 hover:underline py-1"
               >
                 View All
               </button>

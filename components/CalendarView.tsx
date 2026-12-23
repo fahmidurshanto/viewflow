@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -42,6 +42,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   onNavigateTab
 }) => {
   const { canAccess, userPlan } = usePlanAccess();
+
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [upgradeModalInfo, setUpgradeModalInfo] = useState<{
     title: string;
@@ -56,6 +57,17 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
   // Post-Viewing Feedback State
   const [feedbackViewing, setFeedbackViewing] = useState<Viewing | null>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setShowBookModal(false);
+      setFeedbackViewing(null);
+      setUpgradeModalOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
   const [feedbackRating, setFeedbackRating] = useState<number>(5);
   const [feedbackComments, setFeedbackComments] = useState<string>('');
   const [feedbackOfferInterest, setFeedbackOfferInterest] = useState<boolean>(false);
@@ -221,13 +233,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-950 dark:text-white tracking-tight">Viewing Calendar</h2>
-          <p className="text-slate-400 text-sm">
-            Schedule property tours and prevent double bookings automatically.
-          </p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4">
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Export CSV */}
           <button
@@ -281,8 +287,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
               <CalendarIcon className="w-5 h-5 text-blue-400" />
               Scheduled Viewings
             </h3>
-            <span className="text-xs text-slate-400 font-medium">
-              {viewings.length} Total Appointments
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+              {viewings.length} Total Appointments · times in {Intl.DateTimeFormat().resolvedOptions().timeZone}
             </span>
           </div>
 
@@ -292,9 +298,30 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 No viewings currently scheduled. Click "Schedule Viewing" to book one!
               </div>
             ) : (
-              viewings.map((v) => {
+              [...viewings]
+                .sort((a, b) => {
+                  const aPast = a.status === 'Scheduled' && new Date(a.scheduledDate) < new Date();
+                  const bPast = b.status === 'Scheduled' && new Date(b.scheduledDate) < new Date();
+                  const aDone = a.status !== 'Scheduled';
+                  const bDone = b.status !== 'Scheduled';
+                  const rank = (past: boolean, done: boolean) => (done ? 2 : past ? 1 : 0);
+                  const r = rank(aPast, aDone) - rank(bPast, bDone);
+                  if (r !== 0) return r;
+                  const diff = new Date(a.scheduledDate).getTime() - new Date(b.scheduledDate).getTime();
+                  return rank(aPast, aDone) === 0 ? diff : -diff;
+                })
+                .map((v, idx, arr) => {
                 const date = new Date(v.scheduledDate);
-                const isPast = date < new Date();
+                const isPast = v.status === 'Scheduled' && date < new Date();
+                const groupOf = (x: Viewing) =>
+                  x.status !== 'Scheduled'
+                    ? 'Completed & cancelled'
+                    : new Date(x.scheduledDate) < new Date()
+                      ? 'Past — needs an outcome'
+                      : 'Upcoming';
+                const group = groupOf(v);
+                const showGroup = idx === 0 || groupOf(arr[idx - 1]) !== group;
+                const displayStatus = isPast ? 'Overdue' : v.status;
                 const addr = v.property?.address;
                 const formattedLocation = typeof addr === 'string'
                   ? addr
@@ -303,9 +330,14 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                     : 'Address provided upon request';
 
                 return (
+                  <React.Fragment key={v._id}>
+                  {showGroup && (
+                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 pt-2 first:pt-0">
+                      {group}
+                    </h4>
+                  )}
                   <div
-                    key={v._id}
-                    className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-blue-500/30 transition-all"
+                    className={`p-4 rounded-xl bg-white dark:bg-slate-900/60 border flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all ${isPast ? 'border-amber-300 dark:border-amber-500/40' : 'border-slate-200 dark:border-slate-800 hover:border-blue-500/30'}`}
                   >
                     <div className="flex items-start gap-3.5">
                       {/* Date Badge */}
@@ -322,15 +354,17 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                       </div>
 
                       <div className="space-y-1">
-                        <div className="font-semibold text-sm text-slate-100 flex items-center gap-2">
+                        <div className="font-semibold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2 flex-wrap">
                           {v.property?.title || 'Property Tour'}
-                          <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${v.status === 'Completed'
-                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                              : v.status === 'Cancelled'
-                                ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
-                                : 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
+                          <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold border ${isPast
+                              ? 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/40'
+                              : v.status === 'Completed'
+                                ? 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30'
+                                : v.status === 'Cancelled' || v.status === 'No-Show'
+                                  ? 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/30'
+                                  : 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/30'
                             }`}>
-                            {v.status}
+                            {displayStatus}
                           </span>
                         </div>
                         <div className="text-xs text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -351,7 +385,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                           )}
                           <span className="flex items-center gap-1">
                             <Clock className="w-3.5 h-3.5 text-slate-500" />
-                            {date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ({v.durationMinutes} min)
+                            {date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })} ({v.durationMinutes} min)
                           </span>
                         </div>
                       </div>
@@ -375,7 +409,7 @@ Please let me know if you need any directions, need to reschedule, or have quest
 Best regards,
 Your Real Estate Agent`
                           )}`}
-                          className="px-2.5 py-1.5 rounded-lg bg-indigo-600/10 hover:bg-indigo-600 text-indigo-400 hover:text-white border border-indigo-500/20 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-600 text-indigo-800 dark:bg-indigo-600/15 dark:text-indigo-300 hover:text-white dark:hover:text-white border border-indigo-300 dark:border-indigo-500/30 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
                           title={`Send pre-filled email to ${v.lead.email}`}
                         >
                           <Mail className="w-3.5 h-3.5" />
@@ -394,7 +428,7 @@ Please let me know if you need any directions or have questions prior to our vis
                           )}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="px-2.5 py-1.5 rounded-lg bg-emerald-600/10 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/20 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-600 text-emerald-800 dark:bg-emerald-600/15 dark:text-emerald-300 hover:text-white dark:hover:text-white border border-emerald-300 dark:border-emerald-500/30 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
                           title="Message customer directly on WhatsApp"
                         >
                           <MessageCircle className="w-3.5 h-3.5" />
@@ -418,16 +452,16 @@ Please let me know if you need any directions or have questions prior to our vis
                         <>
                           <button
                             onClick={() => handleOpenFeedback(v)}
-                            className="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer shadow-sm"
+                            className="px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-600 text-emerald-800 dark:bg-emerald-600/20 dark:text-emerald-300 hover:text-white dark:hover:text-white border border-emerald-300 dark:border-emerald-500/30 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer shadow-sm"
                           >
                             <Check className="w-3.5 h-3.5" />
                             Mark Done
                           </button>
                           <button
-                            onClick={() => handleStatusChange(v._id, 'Cancelled')}
-                            className="px-2.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold transition-all cursor-pointer"
+                            onClick={() => handleStatusChange(v._id, isPast ? 'No-Show' : 'Cancelled')}
+                            className="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-800 dark:bg-rose-600/20 dark:text-rose-300 hover:text-white dark:hover:text-white border border-rose-300 dark:border-rose-500/30 text-xs font-semibold transition-all cursor-pointer"
                           >
-                            Cancel
+                            {isPast ? 'No-show' : 'Cancel'}
                           </button>
                         </>
                       )}
@@ -442,6 +476,7 @@ Please let me know if you need any directions or have questions prior to our vis
                       )}
                     </div>
                   </div>
+                  </React.Fragment>
                 );
               })
             )}
@@ -501,7 +536,7 @@ Please let me know if you need any directions or have questions prior to our vis
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="font-bold text-lg text-slate-900 dark:text-slate-950 dark:text-white">Book Property Viewing</h3>
-              <button onClick={() => setShowBookModal(false)} className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+              <button type="button" aria-label="Close dialog" onClick={() => setShowBookModal(false)} className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -647,6 +682,8 @@ Please let me know if you need any directions or have questions prior to our vis
               </div>
               <button
                 onClick={() => setFeedbackViewing(null)}
+                type="button"
+                aria-label="Close dialog"
                 className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
                 <X className="w-5 h-5" />

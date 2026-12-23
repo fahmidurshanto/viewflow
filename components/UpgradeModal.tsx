@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Sparkles, Lock, ArrowRight, X, Check } from 'lucide-react';
 
 interface UpgradeModalProps {
@@ -24,6 +24,13 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
   featureDescription = 'Upgrade your plan to unlock full automation, unlimited properties, and premium capabilities.',
   requiredPlan = 'Growth',
 }) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   const displayTitle = title || featureTitle;
   const displayDescription = description || featureDescription;
 
@@ -37,6 +44,8 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
 
         {/* Close Button */}
         <button
+          type="button"
+          aria-label="Close dialog"
           onClick={onClose}
           className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition"
         >

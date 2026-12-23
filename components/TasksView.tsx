@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Plus, Check, Clock, AlertCircle, Calendar, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Task } from '@/types';
@@ -16,6 +16,13 @@ export const TasksView: React.FC<TasksViewProps> = ({ tasks, onRefresh, api }) =
   const [title, setTitle] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [priority, setPriority] = useState('Medium');
+
+  useEffect(() => {
+    if (!showAdd) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowAdd(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [showAdd]);
 
   const handleToggleStatus = async (task: Task) => {
     try {
@@ -50,13 +57,7 @@ export const TasksView: React.FC<TasksViewProps> = ({ tasks, onRefresh, api }) =
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-950 dark:text-white tracking-tight">Tasks & Follow-ups</h2>
-          <p className="text-slate-400 text-sm">
-            Never miss a follow-up call, contract signing, or client inquiry.
-          </p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4">
         <button
           onClick={() => setShowAdd(true)}
           className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition-all shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2"
@@ -86,6 +87,9 @@ export const TasksView: React.FC<TasksViewProps> = ({ tasks, onRefresh, api }) =
                 >
                   <div className="flex items-center gap-3.5">
                     <button
+                      type="button"
+                      aria-label={isCompleted ? `Mark "${task.title}" as pending` : `Mark "${task.title}" as completed`}
+                      aria-pressed={isCompleted}
                       onClick={() => handleToggleStatus(task)}
                       className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-colors ${
                         isCompleted
