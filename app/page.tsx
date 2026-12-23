@@ -116,14 +116,14 @@ function MainApp() {
   }
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen font-sans selection:bg-blue-600 selection:text-white transition-colors duration-200">
+    <div className="app-shell flex flex-col md:flex-row min-h-screen font-sans selection:bg-blue-600 selection:text-white transition-colors duration-200">
       {/* Mobile Top Header (Visible only on small screens) */}
       <header className="md:hidden glass-panel sticky top-0 z-40 px-4 py-3 border-b border-slate-800/80 flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setMobileNavOpen(true)}
-            className="p-2 -ml-1 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-2 -ml-1 rounded-xl text-slate-600 hover:text-slate-950 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition-colors" aria-label="Open navigation menu"
             title="Open Navigation Menu"
           >
             <Menu className="w-5 h-5" />
@@ -133,7 +133,7 @@ function MainApp() {
               <Compass className="w-4 h-4 text-white" />
             </div>
             <div>
-              <span className="font-extrabold text-sm tracking-tight text-white block capitalize leading-none">
+              <span className="font-extrabold text-sm tracking-tight text-slate-950 dark:text-white block capitalize leading-none">
                 {activeTab === 'dashboard' ? 'Overview' : activeTab}
               </span>
               <span className="text-[10px] text-blue-400 font-medium">ViewFlow CRM</span>
@@ -145,7 +145,7 @@ function MainApp() {
           <NotificationBell onNavigateTab={setActiveTab} />
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors"
+            className="p-2 rounded-xl text-slate-500 hover:text-slate-950 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60 transition-colors" aria-label="Toggle light or dark mode"
             title="Toggle Light / Dark Mode"
           >
             {theme === 'dark' ? (
@@ -178,14 +178,14 @@ function MainApp() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 p-3.5 sm:p-6 md:p-8 pb-24 md:pb-8 w-full min-w-0 overflow-y-auto">
+      <main className="app-main flex-1 p-3.5 sm:p-6 md:p-8 pb-24 md:pb-8 w-full min-w-0 overflow-y-auto">
         {/* Desktop Top Header Bar */}
-        <div className="hidden md:flex items-center justify-between pb-6 mb-6 border-b border-slate-800/60">
+        <div className="app-page-header hidden md:flex items-center justify-between pb-6 mb-6 border-b border-slate-200 dark:border-slate-800/60">
           <div>
-            <h1 className="text-xl font-extrabold text-white tracking-tight capitalize">
+            <h1 className="text-2xl font-black text-slate-950 dark:text-white tracking-tight capitalize">
               {activeTab === 'dashboard' ? 'Overview Dashboard' : activeTab.replace('-', ' ')}
             </h1>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
               Live updates, appointments, and client communications
             </p>
           </div>
@@ -216,7 +216,7 @@ function MainApp() {
         )}
 
         {loading && !analytics && (
-          <div className="flex items-center justify-center py-24">
+          <div className="flex min-h-72 flex-col items-center justify-center gap-4 rounded-3xl border border-dashed border-slate-300 bg-white/60 py-24 dark:border-slate-700 dark:bg-slate-900/40" role="status" aria-label="Loading workspace">
             <div className="w-8 h-8 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
           </div>
         )}
@@ -273,7 +273,7 @@ function MainApp() {
       </main>
 
       {/* Mobile Bottom Quick-Navigation Bar */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-panel border-t border-slate-800/80 px-2 py-1 flex items-center justify-around shadow-2xl backdrop-blur-xl">
+      <nav aria-label="Primary mobile" className="mobile-bottom-nav md:hidden fixed bottom-0 left-0 right-0 z-40 glass-panel border-t border-slate-200 dark:border-slate-800/80 px-2 py-1.5 flex items-center justify-around shadow-2xl backdrop-blur-xl">
         {[
           { id: 'dashboard', label: 'Home', icon: BarChart3 },
           { id: 'properties', label: 'Properties', icon: Building2 },
@@ -287,7 +287,8 @@ function MainApp() {
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl transition-all cursor-pointer ${
+              aria-current={isActive ? 'page' : undefined}
+              className={`flex min-w-16 flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl transition-all cursor-pointer ${
                 isActive ? 'text-blue-500 font-bold' : 'text-slate-400 hover:text-slate-200 font-medium'
               }`}
             >

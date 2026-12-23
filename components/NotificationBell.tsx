@@ -139,7 +139,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTa
           {/* Header */}
           <div className="p-3.5 px-4 border-b border-slate-800/80 flex items-center justify-between bg-slate-900/50">
             <div className="flex items-center gap-2">
-              <span className="font-bold text-sm text-white">Notifications</span>
+              <span className="font-bold text-sm text-slate-950 dark:text-white">Notifications</span>
               {unreadCount > 0 ? (
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-600/30 text-blue-400 font-bold border border-blue-500/30">
                   {unreadCount} unread
@@ -194,7 +194,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTa
                         {!act.isRead && (
                           <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0 animate-ping" />
                         )}
-                        <p className={`text-xs truncate ${!act.isRead ? 'font-bold text-white' : 'font-medium text-slate-300'}`}>
+                        <p className={`text-xs truncate ${!act.isRead ? 'font-bold text-slate-950 dark:text-white' : 'font-medium text-slate-600 dark:text-slate-300'}`}>
                           {act.title || act.type}
                         </p>
                       </div>

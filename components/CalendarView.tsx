@@ -223,7 +223,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight">Viewing Calendar</h2>
+          <h2 className="text-2xl font-bold text-slate-950 dark:text-white tracking-tight">Viewing Calendar</h2>
           <p className="text-slate-400 text-sm">
             Schedule property tours and prevent double bookings automatically.
           </p>
@@ -277,7 +277,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         {/* Left: Scheduled Appointments */}
         <div className="lg:col-span-2 glass-panel p-6 rounded-2xl space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-            <h3 className="font-bold text-lg text-white flex items-center gap-2">
+            <h3 className="font-bold text-lg text-slate-950 dark:text-white flex items-center gap-2">
               <CalendarIcon className="w-5 h-5 text-blue-400" />
               Scheduled Viewings
             </h3>
@@ -451,7 +451,7 @@ Please let me know if you need any directions or have questions prior to our vis
         {/* Right: Smart Booking Tips & Calendar Info */}
         <div className="glass-panel p-6 rounded-2xl flex flex-col justify-between space-y-4">
           <div>
-            <h3 className="font-bold text-lg text-white mb-2">Automated Features</h3>
+            <h3 className="font-bold text-lg text-slate-950 dark:text-white mb-2">Automated Features</h3>
             <p className="text-xs text-slate-400 leading-relaxed mb-4">
               ViewFlow includes an active collision detection engine that blocks duplicate bookings for the same property.
             </p>
@@ -497,10 +497,10 @@ Please let me know if you need any directions or have questions prior to our vis
 
       {/* Book Viewing Modal */}
       {showBookModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 dark:bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-              <h3 className="font-bold text-lg text-slate-900 dark:text-white">Book Property Viewing</h3>
+              <h3 className="font-bold text-lg text-slate-900 dark:text-slate-950 dark:text-white">Book Property Viewing</h3>
               <button onClick={() => setShowBookModal(false)} className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                 <X className="w-5 h-5" />
               </button>
@@ -633,7 +633,7 @@ Please let me know if you need any directions or have questions prior to our vis
 
       {/* Post-Viewing Feedback Collection Modal */}
       {feedbackViewing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 dark:bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white dark:bg-slate-900 w-full max-w-md p-6 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-2xl relative">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
@@ -641,7 +641,7 @@ Please let me know if you need any directions or have questions prior to our vis
                   <Star className="w-5 h-5 fill-amber-400" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-slate-900 dark:text-white">Viewing Feedback</h3>
+                  <h3 className="font-bold text-lg text-slate-900 dark:text-slate-950 dark:text-white">Viewing Feedback</h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">Log tour impressions & client offer intention</p>
                 </div>
               </div>

@@ -258,7 +258,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h2 className="text-2xl font-bold text-white tracking-tight">Agency Settings & Notifications</h2>
+        <h2 className="text-2xl font-bold text-slate-950 dark:text-white tracking-tight">Agency Settings & Notifications</h2>
         <p className="text-slate-400 text-sm">
           Customize your agency brand, contact information, and automated client messaging preferences.
         </p>
@@ -269,7 +269,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
         <div className="glass-panel p-4 sm:p-6 rounded-2xl space-y-4">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-800">
             <Building className="w-5 h-5 text-blue-400" />
-            <h3 className="font-bold text-base text-white">Agency & Agent Branding</h3>
+            <h3 className="font-bold text-base text-slate-950 dark:text-white">Agency & Agent Branding</h3>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -324,7 +324,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
             <div className="flex items-center gap-2.5">
               <BellRing className="w-5 h-5 text-indigo-400" />
               <div>
-                <h3 className="font-bold text-base text-white">Client Notification Rules</h3>
+                <h3 className="font-bold text-base text-slate-950 dark:text-white">Client Notification Rules</h3>
                 <p className="text-xs text-slate-400">Automated free emails & WhatsApp alerts delivered seamlessly</p>
               </div>
             </div>
@@ -433,7 +433,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
             <div className="flex items-center gap-2.5">
               <Sparkles className="w-5 h-5 text-amber-400" />
               <div>
-                <h3 className="font-bold text-base text-white">Custom Reminder Templates</h3>
+                <h3 className="font-bold text-base text-slate-950 dark:text-white">Custom Reminder Templates</h3>
                 <p className="text-xs text-slate-400">Personalize pre-viewing notifications with dynamic client & property placeholders</p>
               </div>
             </div>
@@ -655,7 +655,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
         <div className="glass-panel p-6 rounded-2xl space-y-4">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-800">
             <Send className="w-5 h-5 text-emerald-400" />
-            <h3 className="font-bold text-base text-white">Preview & Test Channel Delivery</h3>
+            <h3 className="font-bold text-base text-slate-950 dark:text-white">Preview & Test Channel Delivery</h3>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

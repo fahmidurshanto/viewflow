@@ -95,7 +95,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ data, onNavigateTa
       {/* Top Banner / Welcome */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl bg-gradient-to-r from-blue-50/90 via-indigo-50/80 to-slate-50/90 dark:from-blue-900/40 dark:via-indigo-900/30 dark:to-slate-900/40 border border-blue-200/80 dark:border-blue-500/20 backdrop-blur-md shadow-sm">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-950 dark:text-white tracking-tight">
             Welcome back, Agent 👋
           </h2>
           <p className="text-slate-600 dark:text-slate-400 text-sm mt-1">
@@ -132,7 +132,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ data, onNavigateTa
                 </div>
               </div>
               <div>
-                <div className="text-3xl font-extrabold text-white tracking-tight mb-1 group-hover:text-blue-400 transition-colors">
+                <div className="text-3xl font-extrabold text-slate-950 dark:text-white tracking-tight mb-1 group-hover:text-blue-400 transition-colors">
                   {card.value}
                 </div>
                 <div className="flex items-center justify-between text-xs text-slate-400">
@@ -154,7 +154,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ data, onNavigateTa
               <div className="p-2 rounded-lg bg-blue-500/10 text-blue-400">
                 <Clock className="w-5 h-5" />
               </div>
-              <h3 className="font-bold text-lg text-white">Upcoming Viewings</h3>
+              <h3 className="font-bold text-lg text-slate-950 dark:text-white">Upcoming Viewings</h3>
             </div>
             <button
               onClick={() => onNavigateTab('calendar')}
@@ -213,7 +213,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ data, onNavigateTa
                 <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400">
                   <CheckCircle2 className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-lg text-white">Action Reminders</h3>
+                <h3 className="font-bold text-lg text-slate-950 dark:text-white">Action Reminders</h3>
               </div>
               <button
                 onClick={() => onNavigateTab('tasks')}
@@ -274,7 +274,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ data, onNavigateTa
               <Activity className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-lg text-white">Live Activity Feed</h3>
+              <h3 className="font-bold text-lg text-slate-950 dark:text-white">Live Activity Feed</h3>
               <p className="text-xs text-slate-400">Real-time bookings, pipeline movements, and client interactions</p>
             </div>
           </div>
@@ -322,7 +322,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ data, onNavigateTa
                          isStage ? <ArrowRightCircle className="w-4 h-4" /> :
                          <UserPlus className="w-4 h-4" />}
                       </div>
-                      <span className="text-xs font-bold text-white group-hover:text-blue-400 transition-colors">
+                      <span className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                         {act.title || act.type}
                       </span>
                     </div>

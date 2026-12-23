@@ -245,13 +245,13 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
   return (
     <div className="space-y-6">
       {/* Top Banner / Summary Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-6 rounded-2xl bg-gradient-to-r from-slate-900/80 via-blue-950/30 to-indigo-950/40 border border-slate-800/80 backdrop-blur-xl shadow-xl">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-6 rounded-2xl bg-gradient-to-r from-white via-blue-50/80 to-indigo-50/80 dark:from-slate-900/80 dark:via-blue-950/30 dark:to-indigo-950/40 border border-slate-200 dark:border-slate-800/80 backdrop-blur-xl shadow-xl">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400">
               <Layers className="w-5 h-5" />
             </span>
-            <h2 className="text-2xl font-bold text-white tracking-tight">Lead Pipeline</h2>
+            <h2 className="text-2xl font-bold text-slate-950 dark:text-white tracking-tight">Lead Pipeline</h2>
             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
               Drag & Drop Ready
             </span>
@@ -263,7 +263,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
 
         {/* Action Bar & Quick Value Stats */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="px-4 py-2 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center gap-3">
+          <div className="px-4 py-2 rounded-xl bg-white/85 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 flex items-center gap-3 shadow-sm">
             <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400">
               <TrendingUp className="w-4 h-4" />
             </div>
@@ -316,7 +316,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
             placeholder="Search leads by name, email, phone..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-slate-900/70 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+            className="w-full bg-white dark:bg-slate-900/70 border border-slate-300 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-slate-200 shadow-sm placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
           />
         </div>
         <div className="text-xs text-slate-500">
@@ -462,14 +462,14 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
 
       {/* Lead Details & History Drawer */}
       {selectedLead && (
-        <div className="fixed inset-0 z-50 flex items-center justify-end bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-end bg-slate-950/55 dark:bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 w-full max-w-md h-full p-6 shadow-2xl flex flex-col justify-between overflow-y-auto">
             <div>
               {/* Drawer Top Header */}
               <div className="flex items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">{selectedLead.name}</h3>
+                    <h3 className="text-xl font-bold text-slate-900 dark:text-slate-950 dark:text-white tracking-tight">{selectedLead.name}</h3>
                     <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/20">
                       {selectedLead.source}
                     </span>
@@ -596,10 +596,10 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
 
       {/* Add Lead Modal */}
       {showAddLeadModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-sm animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 dark:bg-black/75 backdrop-blur-sm animate-in fade-in duration-150">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-              <h3 className="font-bold text-lg text-slate-900 dark:text-white">Add New Prospect</h3>
+              <h3 className="font-bold text-lg text-slate-900 dark:text-slate-950 dark:text-white">Add New Prospect</h3>
               <button onClick={() => setShowAddLeadModal(false)} className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                 <X className="w-5 h-5" />
               </button>

@@ -52,7 +52,7 @@ export const TasksView: React.FC<TasksViewProps> = ({ tasks, onRefresh, api }) =
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight">Tasks & Follow-ups</h2>
+          <h2 className="text-2xl font-bold text-slate-950 dark:text-white tracking-tight">Tasks & Follow-ups</h2>
           <p className="text-slate-400 text-sm">
             Never miss a follow-up call, contract signing, or client inquiry.
           </p>
@@ -128,9 +128,9 @@ export const TasksView: React.FC<TasksViewProps> = ({ tasks, onRefresh, api }) =
       </div>
 
       {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 dark:bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4">
-            <h3 className="font-bold text-lg text-slate-900 dark:text-white">Create Follow-up Task</h3>
+            <h3 className="font-bold text-lg text-slate-900 dark:text-slate-950 dark:text-white">Create Follow-up Task</h3>
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
                 <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Task Title</label>

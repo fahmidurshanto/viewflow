@@ -120,7 +120,7 @@ export const PricingView: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight">Billing & Subscription Plans</h2>
+          <h2 className="text-2xl font-bold text-slate-950 dark:text-white tracking-tight">Billing & Subscription Plans</h2>
           <p className="text-slate-400 text-sm">
             Manage your agency subscription tier, billing frequency, and feature allowances.
           </p>
@@ -134,7 +134,7 @@ export const PricingView: React.FC = () => {
             className={`px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
               billingCycle === 'monthly'
                 ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
             }`}
           >
             Monthly Billing
@@ -145,7 +145,7 @@ export const PricingView: React.FC = () => {
             className={`px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all flex items-center gap-1.5 ${
               billingCycle === 'yearly'
                 ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
             }`}
           >
             <span>Annual Billing</span>
@@ -159,8 +159,8 @@ export const PricingView: React.FC = () => {
       {/* Active Subscription Summary Banner */}
       <div className={`p-5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
         isTrial
-          ? 'bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-slate-900/60 border-amber-500/30'
-          : 'bg-gradient-to-r from-blue-600/10 via-indigo-600/10 to-slate-900/60 border-blue-500/30'
+          ? 'bg-gradient-to-r from-amber-50 via-orange-50 to-white dark:from-amber-500/10 dark:via-orange-500/10 dark:to-slate-900/60 border-amber-500/30'
+          : 'bg-gradient-to-r from-blue-50 via-indigo-50 to-white dark:from-blue-600/10 dark:via-indigo-600/10 dark:to-slate-900/60 border-blue-500/30'
       }`}>
         <div className="flex items-center gap-3">
           <div className={`p-2.5 rounded-xl border ${
@@ -170,7 +170,7 @@ export const PricingView: React.FC = () => {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-white">
+              <span className="text-sm font-bold text-slate-950 dark:text-white">
                 {isTrial ? `30-Day Free Trial (${selectedPlan} Tier)` : `Current Active Tier: ${selectedPlan}`}
               </span>
               {isTrial ? (
@@ -226,7 +226,7 @@ export const PricingView: React.FC = () => {
             </div>
             <div>
               <div className="flex items-baseline gap-1">
-                <span className="text-3xl font-black text-white">
+                <span className="text-3xl font-black text-slate-950 dark:text-white">
                   ${billingCycle === 'monthly' ? '29' : '23'}
                 </span>
                 <span className="text-xs text-slate-400 font-medium"> / month</span>
@@ -265,8 +265,8 @@ export const PricingView: React.FC = () => {
         {/* 2. Growth Tier (Most Popular) */}
         <div className={`p-6 rounded-2xl border-2 transition-all relative flex flex-col justify-between ${
           selectedPlan === 'Growth'
-            ? 'bg-gradient-to-b from-blue-600/20 via-indigo-600/10 to-slate-900/80 border-blue-500 shadow-2xl shadow-blue-500/20 md:-translate-y-1'
-            : 'border-blue-500/60 bg-slate-900/60 hover:border-blue-500'
+            ? 'bg-gradient-to-b from-blue-50 via-indigo-50 to-white dark:from-blue-600/20 dark:via-indigo-600/10 dark:to-slate-900/80 border-blue-500 shadow-2xl shadow-blue-500/20 md:-translate-y-1'
+            : 'border-blue-300 bg-white shadow-xl shadow-blue-950/5 hover:border-blue-500 dark:border-blue-500/60 dark:bg-slate-900/60'
         }`}>
           <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-[10px] font-bold shadow-md shadow-blue-500/40 uppercase tracking-wider">
             Most Popular
@@ -283,7 +283,7 @@ export const PricingView: React.FC = () => {
             </div>
             <div>
               <div className="flex items-baseline gap-1">
-                <span className="text-3xl font-black text-white">
+                <span className="text-3xl font-black text-slate-950 dark:text-white">
                   ${billingCycle === 'monthly' ? '79' : '63'}
                 </span>
                 <span className="text-xs text-slate-400 font-medium"> / month</span>
@@ -335,7 +335,7 @@ export const PricingView: React.FC = () => {
             </div>
             <div>
               <div className="flex items-baseline gap-1">
-                <span className="text-3xl font-black text-white">
+                <span className="text-3xl font-black text-slate-950 dark:text-white">
                   ${billingCycle === 'monthly' ? '199' : '159'}
                 </span>
                 <span className="text-xs text-slate-400 font-medium"> / month</span>
@@ -376,7 +376,7 @@ export const PricingView: React.FC = () => {
       <div className="glass-panel p-6 rounded-2xl space-y-4">
         <div className="flex items-center gap-2 pb-2 border-b border-slate-800">
           <HelpCircle className="w-4 h-4 text-blue-400" />
-          <h3 className="font-bold text-sm text-white">Subscription & Billing FAQs</h3>
+          <h3 className="font-bold text-sm text-slate-950 dark:text-white">Subscription & Billing FAQs</h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-400 leading-relaxed">
           <div>
