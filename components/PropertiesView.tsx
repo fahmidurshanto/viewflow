@@ -439,33 +439,33 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
                   alt={property.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
-                <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                  <span className={`inline-flex h-9 sm:h-8 items-center px-2 text-[11px] leading-none font-semibold rounded-full shadow-sm backdrop-blur-md force-white ${
+                <div className="property-card-overlay absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                  <span className={`inline-flex h-8 sm:h-7 items-center px-2 text-[10px] leading-none font-semibold rounded-full bg-slate-950/70 shadow-sm ring-1 ring-white/10 backdrop-blur-md ${
                     property.status === 'Available'
-                      ? 'bg-emerald-600/95 text-white'
+                      ? 'text-emerald-300'
                       : property.status === 'Under Offer'
-                      ? 'bg-amber-600/95 text-white'
-                      : 'bg-rose-600/95 text-white'
+                      ? 'text-amber-300'
+                      : 'text-rose-300'
                   }`}>
                     {property.status}
                   </span>
-                  <span className="inline-flex h-9 sm:h-8 items-center px-2 text-[11px] leading-none font-semibold rounded-full bg-blue-600/90 text-white shadow-sm backdrop-blur-md force-white">
+                  <span className="inline-flex h-8 sm:h-7 items-center px-2 text-[10px] leading-none font-semibold rounded-full bg-slate-950/70 text-sky-300 shadow-sm ring-1 ring-white/10 backdrop-blur-md">
                     {property.type}
                   </span>
                 </div>
 
                 {/* Quick Action Overlay (View, Edit, Delete) */}
-                <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                <div className="property-card-overlay absolute top-2.5 right-2.5 flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       setViewingDetailsProperty(property);
                     }}
-                    className="h-9 sm:h-8 px-2 rounded-full bg-black/65 hover:bg-black/85 text-white shadow-sm backdrop-blur-md transition-colors flex items-center gap-1 text-[11px] leading-none font-semibold cursor-pointer"
+                    className="h-8 min-w-8 sm:h-7 sm:min-w-0 px-2 rounded-full bg-slate-950/70 hover:bg-slate-950/85 text-white shadow-sm ring-1 ring-white/10 backdrop-blur-md transition-colors flex items-center justify-center gap-1 text-[10px] leading-none font-semibold cursor-pointer"
                     aria-label={`View details for ${property.title}`}
                   >
-                    <Eye className="w-3.5 h-3.5" />
+                    <Eye className="w-3 h-3" />
                     <span className="hidden sm:inline">View</span>
                   </button>
                   <button
@@ -474,10 +474,10 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
                       e.stopPropagation();
                       handleOpenEdit(property);
                     }}
-                    className="h-9 sm:h-8 px-2 rounded-full bg-black/65 hover:bg-black/85 text-white shadow-sm backdrop-blur-md transition-colors flex items-center gap-1 text-[11px] leading-none font-semibold cursor-pointer"
+                    className="h-8 min-w-8 sm:h-7 sm:min-w-0 px-2 rounded-full bg-slate-950/70 hover:bg-slate-950/85 text-white shadow-sm ring-1 ring-white/10 backdrop-blur-md transition-colors flex items-center justify-center gap-1 text-[10px] leading-none font-semibold cursor-pointer"
                     aria-label={`Edit ${property.title}`}
                   >
-                    <Edit2 className="w-3.5 h-3.5" />
+                    <Edit2 className="w-3 h-3" />
                     <span className="hidden sm:inline">Edit</span>
                   </button>
                   <button
@@ -486,11 +486,11 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
                       e.stopPropagation();
                       setDeletingProperty(property);
                     }}
-                    className="h-9 w-9 sm:h-8 sm:w-8 rounded-full bg-rose-600/85 hover:bg-rose-600 text-white shadow-sm backdrop-blur-md transition-colors flex items-center justify-center cursor-pointer"
+                    className="h-8 w-8 sm:h-7 sm:w-7 rounded-full bg-slate-950/70 hover:bg-slate-950/85 text-rose-300 hover:text-rose-200 shadow-sm ring-1 ring-white/10 backdrop-blur-md transition-colors flex items-center justify-center cursor-pointer"
                     aria-label={`Delete ${property.title}`}
                     title="Delete property"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-3 h-3" />
                   </button>
                 </div>
               </div>

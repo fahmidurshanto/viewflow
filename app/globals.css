@@ -762,3 +762,13 @@ div:is(.rounded-full, .rounded-xl):is(
   .dark\:bg-slate-800\/80, .dark\:bg-slate-800\/90, .dark\:bg-slate-900\/60, .dark\:bg-slate-900\/70, .dark\:bg-slate-900\/80, .dark\:bg-slate-900\/90):not([class*="text-slate-1"],[class*="text-slate-2"],[class*="text-slate-3"],[class*="text-slate-4"],[class*="text-blue-1"],[class*="text-blue-2"],[class*="text-blue-3"],[class*="text-blue-4"],[class*="text-indigo-1"],[class*="text-indigo-2"],[class*="text-indigo-3"],[class*="text-indigo-4"],[class*="text-emerald-1"],[class*="text-emerald-2"],[class*="text-emerald-3"],[class*="text-emerald-4"],[class*="text-rose-1"],[class*="text-rose-2"],[class*="text-rose-3"],[class*="text-rose-4"],[class*="text-amber-1"],[class*="text-amber-2"],[class*="text-amber-3"],[class*="text-amber-4"],[class*="text-teal-1"],[class*="text-teal-2"],[class*="text-teal-3"],[class*="text-teal-4"],[class*="text-cyan-1"],[class*="text-cyan-2"],[class*="text-cyan-3"],[class*="text-cyan-4"],[class*="text-sky-1"],[class*="text-sky-2"],[class*="text-sky-3"],[class*="text-sky-4"],[class*="text-violet-1"],[class*="text-violet-2"],[class*="text-violet-3"],[class*="text-violet-4"],[class*="text-purple-1"],[class*="text-purple-2"],[class*="text-purple-3"],[class*="text-purple-4"]) :is(span, svg, p):not([class*="bg-"]) {
   color: #ffffff !important;
 }
+
+/* Property-card overlay exception (owner rule, 2026-12-24): one dark
+   bg-slate-950/70 for every badge/button, meaning carried by text/icon
+   color (emerald/amber/rose/sky-300, white View/Edit). bg-slate-950 is
+   deliberately outside the filled-button white-text layer above so the
+   colored text survives; this only stops the light-mode remap from
+   darkening the white View/Edit labels on that dark chip. */
+html.light .viewflow-root .property-card-overlay .text-white {
+  color: #ffffff !important;
+}
