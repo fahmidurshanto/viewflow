@@ -291,7 +291,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
             </div>
             <div>
               <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Sale Pipeline Value</div>
-              <div className="text-sm font-extrabold text-emerald-700 dark:text-emerald-400">
+              <div className="text-sm font-extrabold tabular-nums whitespace-nowrap text-emerald-700 dark:text-emerald-400">
                 ${salePipelineValue.toLocaleString()}
               </div>
             </div>
@@ -304,7 +304,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
               </div>
               <div>
                 <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Rent Potential</div>
-                <div className="text-sm font-extrabold text-indigo-700 dark:text-indigo-300">
+                <div className="text-sm font-extrabold tabular-nums whitespace-nowrap text-indigo-700 dark:text-indigo-300">
                   ${rentPipelineMonthly.toLocaleString()}<span className="text-[10px] font-semibold text-slate-500">/mo</span>
                 </div>
               </div>
@@ -402,31 +402,33 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
                   }`}
                 >
                   {/* Column Header */}
-                  <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800/80">
-                    <div className="flex items-center gap-2">
+                  <div className="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-slate-800/80">
+                    <div className="flex items-center gap-2 min-w-0">
                       <span 
-                        className="w-2.5 h-2.5 rounded-full shadow-sm"
+                        className="w-2.5 h-2.5 rounded-full shadow-sm shrink-0"
                         style={{ backgroundColor: col.accent, boxShadow: `0 0 8px ${col.glowColor}` }}
                       />
-                      <span className="font-bold text-xs uppercase tracking-wider text-slate-200">
+                      <span className="font-bold text-xs uppercase tracking-wider leading-tight text-slate-200">
                         {col.label}
                       </span>
                     </div>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 font-bold text-slate-300">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 font-bold text-slate-300 shrink-0 tabular-nums">
                       {colLeads.length}
                     </span>
                   </div>
 
-                  {/* Sub-header: Column totals — sale and rent kept apart */}
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 mb-3 px-1 space-y-0.5">
-                    <div className="flex justify-between items-center gap-2">
-                      <span>Sale potential:</span>
-                      <span className="font-semibold text-slate-700 dark:text-slate-200">${colSaleValue.toLocaleString()}</span>
+                  {/* Sub-header: Column totals — sale and rent kept apart.
+                      Label sits above the amount so a long total can never
+                      squeeze past the column's right padding and clip. */}
+                  <div className={`grid gap-x-3 mb-3 px-1 min-h-[2.5rem] ${colRentMonthly > 0 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                    <div className="min-w-0">
+                      <span className="block text-[9px] font-semibold uppercase whitespace-nowrap text-slate-500 dark:text-slate-400">Sale potential</span>
+                      <span className="block text-xs font-bold tabular-nums whitespace-nowrap text-slate-700 dark:text-slate-200">${colSaleValue.toLocaleString()}</span>
                     </div>
                     {colRentMonthly > 0 && (
-                      <div className="flex justify-between items-center gap-2">
-                        <span>Rent potential:</span>
-                        <span className="font-semibold text-indigo-700 dark:text-indigo-300">${colRentMonthly.toLocaleString()}/mo</span>
+                      <div className="min-w-0">
+                        <span className="block text-[9px] font-semibold uppercase whitespace-nowrap text-slate-500 dark:text-slate-400">Rent potential</span>
+                        <span className="block text-xs font-bold tabular-nums whitespace-nowrap text-indigo-700 dark:text-indigo-300">${colRentMonthly.toLocaleString()}/mo</span>
                       </div>
                     )}
                   </div>
@@ -463,34 +465,38 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
                               style={{ backgroundColor: col.accent }}
                             />
 
-                            {/* Top row: Name & Source */}
-                            <div className="flex items-start justify-between gap-2 pl-1">
+                            {/* Name gets the full card width and wraps to two
+                                lines; badges sit below so they never squeeze
+                                the name into truncation. */}
+                            <div className="pl-1 space-y-1.5">
                               <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); handleOpenLead(lead); }}
                                 aria-label={`Open ${lead.name} details and interaction history`}
-                                className="font-semibold text-sm text-slate-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-300 group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors line-clamp-1 text-left cursor-pointer underline-offset-2 hover:underline flex-1 min-w-0"
+                                className="block w-full font-semibold text-sm leading-snug text-slate-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-300 group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors line-clamp-2 break-words text-left cursor-pointer underline-offset-2 hover:underline"
                               >
                                 {lead.name}
                               </button>
-                              <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 shrink-0">
-                                {lead.source || 'Website'}
-                              </span>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 whitespace-nowrap">
+                                  {lead.source || 'Website'}
+                                </span>
+                                {lead.intent && (
+                                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md whitespace-nowrap ${lead.intent === 'rent' ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'}`}>
+                                    {lead.intent === 'rent' ? 'Rent' : 'Buy'}
+                                  </span>
+                                )}
+                              </div>
                             </div>
 
                             {/* Middle: Budget & Property */}
                             <div className="space-y-1.5 pl-1 text-xs">
                               <div className="flex items-center gap-1.5 text-slate-300">
                                 <DollarSign className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                                <span className="font-medium text-slate-700 dark:text-slate-200">
+                                <span className="font-medium tabular-nums whitespace-nowrap text-slate-700 dark:text-slate-200">
                                   ${lead.budget ? lead.budget.toLocaleString() : 'Undisclosed'}
                                   {isRentLead(lead) && lead.budget ? <span className="text-slate-500 dark:text-slate-400">/mo rent</span> : null}
                                 </span>
-                                {lead.intent && (
-                                  <span className={`ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-md shrink-0 ${lead.intent === 'rent' ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'}`}>
-                                    {lead.intent === 'rent' ? 'Rent' : 'Buy'}
-                                  </span>
-                                )}
                               </div>
 
                               {lead.interestedProperty && (
