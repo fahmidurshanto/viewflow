@@ -102,16 +102,21 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
     budget: '' as number | '',
     preferredLocation: '',
     notes: '',
+    intent: 'buy' as 'buy' | 'rent',
     stage: 'Enquiry',
     source: 'Website'
   });
 
   // Pipeline Metrics — monthly rent budgets must never be summed into sale value.
-  // Leads have no explicit buy/rent intent field, and interested-property type
-  // misclassifies sale-sized budgets linked to rentals, so rent is detected by
-  // budget size: a positive budget up to $10k is treated as monthly rent.
-  const isRentLead = (lead: Lead) =>
-    (lead.budget || 0) > 0 && (lead.budget || 0) <= 10000;
+  // Explicit lead intent wins: 'rent' counts as monthly rent, 'buy' as sale
+  // value. Only legacy leads with no intent fall back to the budget-size
+  // heuristic (positive budget up to $10k treated as monthly rent), because
+  // interested-property type misclassifies sale-sized budgets linked to rentals.
+  const isRentLead = (lead: Lead) => {
+    if (lead.intent === 'rent') return true;
+    if (lead.intent === 'buy') return false;
+    return (lead.budget || 0) > 0 && (lead.budget || 0) <= 10000;
+  };
   const salePipelineValue = optimisticLeads
     .filter((lead) => !isRentLead(lead))
     .reduce((acc, lead) => acc + (lead.budget || 0), 0);
@@ -225,6 +230,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
         budget: '' as number | '',
         preferredLocation: '',
         notes: '',
+        intent: 'buy' as 'buy' | 'rent',
         stage: 'Enquiry',
         source: 'Website'
       });
@@ -242,7 +248,8 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
     { header: 'Email Address', accessor: (l: Lead) => l.email },
     { header: 'Phone Number', accessor: (l: Lead) => l.phone || 'N/A' },
     { header: 'Pipeline Stage', accessor: (l: Lead) => l.stage },
-    { header: 'Budget ($)', accessor: (l: Lead) => l.budget ? `$${l.budget.toLocaleString()}` : '$0' },
+    { header: 'Intent', accessor: (l: Lead) => l.intent === 'buy' ? 'Buy' : l.intent === 'rent' ? 'Rent' : 'Not set' },
+    { header: 'Budget ($)', accessor: (l: Lead) => l.budget ? `$${l.budget.toLocaleString()}${isRentLead(l) ? '/mo' : ''}` : '$0' },
     { header: 'Preferred Location', accessor: (l: Lead) => l.preferredLocation || 'Any' },
     { header: 'Source', accessor: (l: Lead) => l.source || 'Website' },
     { header: 'Notes', accessor: (l: Lead) => l.notes || '' },
@@ -320,10 +327,10 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
             type="button"
             onClick={handlePrintPDF}
             className="px-3.5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 hover:text-white border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95"
-            title="Generate Printable PDF Report"
+            title="Open printable report (print-to-PDF)"
           >
             <Printer className="w-3.5 h-3.5 text-blue-400" />
-            <span>Print PDF</span>
+            <span>Print-to-PDF</span>
           </button>
 
           <button
@@ -479,6 +486,11 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
                                   ${lead.budget ? lead.budget.toLocaleString() : 'Undisclosed'}
                                   {isRentLead(lead) && lead.budget ? <span className="text-slate-500 dark:text-slate-400">/mo rent</span> : null}
                                 </span>
+                                {lead.intent && (
+                                  <span className={`ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-md shrink-0 ${lead.intent === 'rent' ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'}`}>
+                                    {lead.intent === 'rent' ? 'Rent' : 'Buy'}
+                                  </span>
+                                )}
                               </div>
 
                               {lead.interestedProperty && (
@@ -536,6 +548,15 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
                     <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/20">
                       {selectedLead.source}
                     </span>
+                    {selectedLead.intent ? (
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold border ${selectedLead.intent === 'rent' ? 'bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/20' : 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/20'}`}>
+                        {selectedLead.intent === 'rent' ? 'Rent' : 'Buy'}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                        Intent not set
+                      </span>
+                    )}
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Lead ID: #{selectedLead._id.slice(-6)}
@@ -719,19 +740,33 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Source</label>
+                  <label htmlFor="lead-intent" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Intent</label>
                   <select
-                    value={newLeadForm.source}
-                    onChange={(e) => setNewLeadForm({ ...newLeadForm, source: e.target.value })}
+                    id="lead-intent"
+                    required
+                    value={newLeadForm.intent}
+                    onChange={(e) => setNewLeadForm({ ...newLeadForm, intent: e.target.value as 'buy' | 'rent' })}
                     className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
                   >
-                    <option value="Website">Website</option>
-                    <option value="Portal">Portal</option>
-                    <option value="Referral">Referral</option>
-                    <option value="Walk-in">Walk-in</option>
-                    <option value="Direct Call">Direct Call</option>
+                    <option value="buy">Buy</option>
+                    <option value="rent">Rent</option>
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Source</label>
+                <select
+                  value={newLeadForm.source}
+                  onChange={(e) => setNewLeadForm({ ...newLeadForm, source: e.target.value })}
+                  className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                >
+                  <option value="Website">Website</option>
+                  <option value="Portal">Portal</option>
+                  <option value="Referral">Referral</option>
+                  <option value="Walk-in">Walk-in</option>
+                  <option value="Direct Call">Direct Call</option>
+                </select>
               </div>
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">

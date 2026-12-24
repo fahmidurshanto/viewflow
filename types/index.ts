@@ -29,6 +29,8 @@ export interface Lead {
   phone: string;
   stage: 'Enquiry' | 'Contacted' | 'Viewing' | 'Offer' | 'Closed';
   budget: number;
+  // Buy/rent intent; absent/null on leads created before this field existed.
+  intent?: 'buy' | 'rent' | null;
   preferredLocation: string;
   interestedProperty?: Property;
   notes?: string;

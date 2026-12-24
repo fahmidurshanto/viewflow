@@ -22,7 +22,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
   title,
   featureTitle = 'Premium Feature Locked',
   description,
-  featureDescription = 'Upgrade your plan to unlock full automation, unlimited properties, and premium capabilities.',
+  featureDescription = 'Upgrade your plan to unlock unlimited property listings, WhatsApp alerts and property/calendar exports.',
   requiredPlan = 'Growth',
 }) => {
   const modalRef = useModalFocus(isOpen, onClose);
@@ -73,7 +73,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
           </p>
           <div className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
             <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-            <span>Unlimited active property listings</span>
+            <span>Unlimited property listings</span>
           </div>
           <div className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
             <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
@@ -81,11 +81,11 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
           </div>
           <div className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
             <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-            <span>One-click PDF & CSV dossier exports</span>
+            <span>Property & calendar CSV exports and printable reports (print-to-PDF)</span>
           </div>
           <div className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
             <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-            <span>Custom email reminder templates</span>
+            <span>Custom WhatsApp reminder template</span>
           </div>
         </div>
 

@@ -86,7 +86,7 @@ const tourItems = [
       'Clients choose an available date and time, leave their contact details and receive a clear reservation flow while the API guards against double-bookings.',
     image: '/landing/06-public-booking.jpg',
     alt: 'ViewFlow public property viewing booking page with available time slots',
-    points: ['Available time slots', 'Double-booking protection', 'Buyer contact capture'],
+    points: ['Available time slots', 'Double-booking check on submit', 'Buyer contact capture'],
   },
   {
     id: 'billing',
@@ -107,7 +107,7 @@ const plans = [
     monthly: 29,
     yearly: 23,
     description: 'Essential tools for independent brokers and solo agents.',
-    features: ['Up to 15 active properties', 'Viewing calendar', 'Public booking portal', 'Email confirmations', 'Lead pipeline'],
+    features: ['Up to 15 properties', 'Viewing calendar with double-booking checks', 'Public booking portal', 'Email confirmations via your SMTP setup', 'Lead pipeline'],
     featured: false,
   },
   {
@@ -115,15 +115,15 @@ const plans = [
     monthly: 79,
     yearly: 63,
     description: 'Complete pipeline power for active, expanding agencies.',
-    features: ['Unlimited property listings', 'WhatsApp alerts via Meta Cloud API', 'Custom reminder templates', 'Feedback and offer loop', 'CSV and PDF exports'],
+    features: ['Unlimited property listings', 'WhatsApp alerts via Meta Cloud API (your account)', 'Custom WhatsApp reminder template', 'Property & calendar CSV exports', 'Printable reports (print-to-PDF)'],
     featured: true,
   },
   {
     name: 'Enterprise',
     monthly: 199,
     yearly: 159,
-    description: 'For larger brokerages and multi-office teams.',
-    features: ['Everything in Growth', 'Unlimited listings', 'Automated alerts', 'Executive exports', 'Custom templates'],
+    description: 'For larger brokerages with bigger portfolios.',
+    features: ['Everything in Growth', 'Unlimited property listings', 'WhatsApp alerts via Meta Cloud API (your account)', 'Property & calendar CSV exports', 'Printable reports (print-to-PDF)'],
     featured: false,
   },
 ];
@@ -395,7 +395,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onLoginSuccess }) => {
                     <h3 className="mt-6 text-2xl font-extrabold">A portfolio buyers can act on</h3>
                     <p className="mt-3 leading-7 text-slate-300">Manage sale and rental properties, search the portfolio and give every listing its own public viewing-booking link.</p>
                     <ul className="mt-6 space-y-3 text-sm font-semibold text-slate-200">
-                      {['Photo-led property cards', 'Status, type and price context', 'CSV and printable exports'].map((item) => (
+                      {['Photo-led property cards', 'Status, type and price context', 'CSV export and printable (print-to-PDF) reports'].map((item) => (
                         <li key={item} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />{item}</li>
                       ))}
                     </ul>
@@ -652,7 +652,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onLoginSuccess }) => {
                   </button>
                 </div>
                 <p className="mt-5 flex items-center justify-center gap-2 text-sm font-medium text-blue-100">
-                  <ShieldCheck className="h-4 w-4" /> Secure sign-in · No card required for the trial
+                  <ShieldCheck className="h-4 w-4" /> 30-day trial · No card required to start
                 </p>
               </div>
             </div>

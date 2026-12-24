@@ -58,7 +58,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onNavigateTab }) => 
     emailReminderSubject: 'Reminder: Upcoming Viewing for {propertyTitle} at {viewingTime}',
     emailReminderBody: `Dear {clientName},
 
-This is a friendly reminder that your private property viewing is scheduled for today.
+This is a friendly reminder that your private property viewing is scheduled for {viewingDate} at {viewingTime}.
 
 Viewing Details:
 • Property: {propertyTitle}
@@ -69,7 +69,7 @@ Viewing Details:
 If you need to reschedule or have any questions ahead of time, please reply directly to this email or call {agentPhone}.
 
 {emailSignature}`,
-    whatsappReminderBody: 'Hi {clientName}! Friendly reminder from {agencyName}: your property viewing for "{propertyTitle}" is today at {viewingTime}. Location: {location}. See you there!'
+    whatsappReminderBody: 'Hi {clientName}! Friendly reminder from {agencyName}: your property viewing for "{propertyTitle}" is on {viewingDate} at {viewingTime}. Location: {location}. See you there!'
   });
 
   const [activeTemplateTab, setActiveTemplateTab] = useState<'email' | 'whatsapp'>('email');
@@ -110,7 +110,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
       emailReminderSubject: 'Reminder: Upcoming Viewing for {propertyTitle} at {viewingTime}',
       emailReminderBody: `Dear {clientName},
 
-This is a friendly reminder that your private property viewing is scheduled for today.
+This is a friendly reminder that your private property viewing is scheduled for {viewingDate} at {viewingTime}.
 
 Viewing Details:
 • Property: {propertyTitle}
@@ -121,7 +121,7 @@ Viewing Details:
 If you need to reschedule or have any questions ahead of time, please reply directly to this email or call {agentPhone}.
 
 {emailSignature}`,
-      whatsappReminderBody: 'Hi {clientName}! Friendly reminder from {agencyName}: your property viewing for "{propertyTitle}" is today at {viewingTime}. Location: {location}. See you there!'
+      whatsappReminderBody: 'Hi {clientName}! Friendly reminder from {agencyName}: your property viewing for "{propertyTitle}" is on {viewingDate} at {viewingTime}. Location: {location}. See you there!'
     }));
     toast.success('Reset reminder templates to defaults!');
   };
@@ -146,7 +146,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
             emailReminderSubject: data.emailReminderSubject || 'Reminder: Upcoming Viewing for {propertyTitle} at {viewingTime}',
             emailReminderBody: data.emailReminderBody || `Dear {clientName},
 
-This is a friendly reminder that your private property viewing is scheduled for today.
+This is a friendly reminder that your private property viewing is scheduled for {viewingDate} at {viewingTime}.
 
 Viewing Details:
 • Property: {propertyTitle}
@@ -157,7 +157,7 @@ Viewing Details:
 If you need to reschedule or have any questions ahead of time, please reply directly to this email or call {agentPhone}.
 
 {emailSignature}`,
-            whatsappReminderBody: data.whatsappReminderBody || 'Hi {clientName}! Friendly reminder from {agencyName}: your property viewing for "{propertyTitle}" is today at {viewingTime}. Location: {location}. See you there!'
+            whatsappReminderBody: data.whatsappReminderBody || 'Hi {clientName}! Friendly reminder from {agencyName}: your property viewing for "{propertyTitle}" is on {viewingDate} at {viewingTime}. Location: {location}. See you there!'
           });
           setTestEmailAddress(data.agentEmail || '');
           setTestPhoneNumber(data.agentPhone || '');
@@ -198,7 +198,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
         setEmailTestResult({
           success: true,
           message: res.simulated
-            ? '✓ Free email simulated! Add GMAIL_USER & GMAIL_APP_PASSWORD in .env for real delivery.'
+            ? '✓ Email simulated — no live message sent. Add GMAIL_USER & GMAIL_APP_PASSWORD in the server .env for real delivery.'
             : '✓ Real email sent successfully to your inbox via Gmail SMTP!'
         });
       } else {
@@ -227,7 +227,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
         setWhatsAppTestResult({
           success: true,
           message: res.simulated
-            ? '✓ WhatsApp alert simulated! Add WHATSAPP_ACCESS_TOKEN & WHATSAPP_PHONE_NUMBER_ID in .env for live messages.'
+            ? '✓ WhatsApp message simulated — no live message sent. Add WHATSAPP_ACCESS_TOKEN & WHATSAPP_PHONE_NUMBER_ID in the server .env for real delivery.'
             : '✓ Real WhatsApp notification dispatched directly to mobile!'
         });
       } else {
@@ -341,7 +341,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
               <BellRing className="w-5 h-5 text-indigo-400" />
               <div>
                 <h3 className="font-bold text-base text-slate-950 dark:text-white">Client Notification Rules</h3>
-                <p className="text-xs text-slate-400">Choose which automated client messages are sent, and when.</p>
+                <p className="text-xs text-slate-400">Choose which client messages are sent, and when. Live delivery needs your provider credentials on the server; without them, messages are only logged as simulated.</p>
               </div>
             </div>
             <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30 flex items-center gap-1.5 shrink-0">
@@ -355,10 +355,10 @@ If you need to reschedule or have any questions ahead of time, please reply dire
               <div className="space-y-0.5 pr-4">
                 <div className="text-sm font-semibold text-white flex items-center gap-2">
                   <Mail className="w-4 h-4 text-blue-400" />
-                  Instant Booking Email Confirmation
+                  Booking Email Confirmation
                 </div>
                 <div className="text-xs text-slate-400">
-                  Sends an automated confirmation email to buyers immediately when they book a slot from your link.
+                  A confirmation email is attempted as soon as a client books a slot from your link. Live delivery needs Gmail SMTP credentials on the server; without them, the email is only logged as simulated.
                 </div>
               </div>
               <input
@@ -374,10 +374,10 @@ If you need to reschedule or have any questions ahead of time, please reply dire
               <div className="space-y-0.5 pr-4">
                 <div className="text-sm font-semibold text-white flex items-center gap-2">
                   <Clock className="w-4 h-4 text-amber-400" />
-                  Automated Pre-Viewing Email Reminder
+                  Pre-Viewing Email Reminder
                 </div>
                 <div className="text-xs text-slate-400">
-                  Sends an email reminder with directions and timing prior to the scheduled viewing.
+                  The reminder scheduler checks every 5 minutes and sends an email reminder once a viewing is within your reminder lead time below. Live delivery needs Gmail SMTP credentials on the server; without them, reminders are only logged as simulated.
                 </div>
               </div>
               <input
@@ -393,10 +393,10 @@ If you need to reschedule or have any questions ahead of time, please reply dire
               <div className="space-y-0.5 pr-4">
                 <div className="text-sm font-semibold text-white flex items-center gap-2">
                   <MessageCircle className="w-4 h-4 text-emerald-400" />
-                  Automated WhatsApp Viewing Alerts
+                  WhatsApp Viewing Reminders
                 </div>
                 <div className="text-xs text-slate-400">
-                  Sends viewing alerts through the Meta WhatsApp Cloud API when WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID are configured on the server; without them, alerts are only logged as simulated.
+                  The reminder scheduler checks every 5 minutes and sends a WhatsApp reminder through the Meta WhatsApp Cloud API once a viewing is within your reminder lead time below, when WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID are configured on the server; without them, reminders are only logged as simulated.
                 </div>
               </div>
               <input
@@ -414,7 +414,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
                   Auto-Advance Pipeline Stage to "Viewing"
                 </div>
                 <div className="text-xs text-slate-400">
-                  Moves prospective leads to the Viewing column in your pipeline as soon as an appointment is booked.
+                  Leads in New Enquiries or Contacted move to the Viewing Scheduled column when a viewing is booked for them.
                 </div>
               </div>
               <input
@@ -435,10 +435,16 @@ If you need to reschedule or have any questions ahead of time, please reply dire
               onChange={(e) => setConfig({ ...config, reminderHoursBefore: Number(e.target.value) })}
               className="w-full sm:w-96 max-w-full bg-slate-800/80 border border-slate-700 rounded-xl px-3.5 py-2.5 min-h-11 text-sm text-white focus:outline-none focus:border-blue-500"
             >
+              <option value={0.25}>15 minutes before viewing</option>
+              <option value={0.5}>30 minutes before viewing</option>
               <option value={1}>1 hour before viewing</option>
               <option value={2}>2 hours before (recommended)</option>
               <option value={4}>4 hours before viewing</option>
+              <option value={12}>12 hours before viewing</option>
               <option value={24}>24 hours before viewing</option>
+              <option value={48}>48 hours before viewing</option>
+              <option value={72}>72 hours (3 days) before viewing</option>
+              <option value={168}>168 hours (7 days) before viewing</option>
             </select>
           </div>
         </section>
@@ -484,8 +490,8 @@ If you need to reschedule or have any questions ahead of time, please reply dire
               onClick={() => {
                 if (!canAccess('allowWhatsApp')) {
                   setUpgradeModalInfo({
-                    title: 'WhatsApp Automation Locked',
-                    description: 'Automated WhatsApp viewing reminders (via Meta Cloud API, configured on the server) are available on Growth and Enterprise plans.',
+                    title: 'WhatsApp Reminders Locked',
+                    description: 'WhatsApp viewing reminders (via Meta Cloud API, with your own credentials configured on the server) are available on Growth and Enterprise plans.',
                     requiredPlan: 'Growth'
                   });
                   setUpgradeModalOpen(true);
@@ -611,7 +617,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
 
                     <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] space-y-1">
                       <div className="text-slate-900 font-semibold">Scheduled Appointment:</div>
-                      <div className="text-slate-600">Tomorrow (Wed, Oct 22) at 10:00 AM (45 mins)</div>
+                      <div className="text-slate-600">Wed, Oct 22 at 10:00 AM (45 mins)</div>
                       <div className="text-slate-500 text-[10px]">124 Marina Blvd, Miami, FL</div>
                     </div>
                   </div>
@@ -679,7 +685,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
             <div className="bg-slate-900/40 p-4 rounded-xl border border-slate-800 space-y-2.5">
               <div className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
                 <Mail className="w-3.5 h-3.5 text-blue-400" />
-                Test Free Email Notification
+                Test Email Notification
               </div>
               <input
                 type="email"
@@ -716,7 +722,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
                 Direct WhatsApp Client Connect
               </div>
               <p className="text-xs text-slate-400 leading-relaxed">
-                When clients book via your link, a pre-filled WhatsApp button opens a 1-to-1 chat with appointment details. This manual chat link needs no API keys and is separate from automated Meta Cloud API alerts.
+                When clients book via your link, a pre-filled WhatsApp button opens a 1-to-1 chat with appointment details. This manual chat link needs no API keys and is separate from scheduled Meta Cloud API reminders.
               </p>
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(

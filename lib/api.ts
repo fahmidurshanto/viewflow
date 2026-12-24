@@ -20,8 +20,9 @@ const parseResponse = async (res: Response) => {
     const message =
       (data && (data.error || data.message)) ||
       `Request failed (${res.status})`;
-    const error = new Error(message) as Error & { status?: number };
+    const error = new Error(message) as Error & { status?: number; code?: string };
     error.status = res.status;
+    if (data && typeof data.code === 'string') error.code = data.code;
     throw error;
   }
 
@@ -139,11 +140,41 @@ export const api = {
       body: JSON.stringify(data)
     });
   },
-  createLead: async (data: any) => {
+  createLead: async (data: {
+    name: string;
+    email: string;
+    phone: string;
+    budget: number;
+    intent: 'buy' | 'rent';
+    preferredLocation?: string;
+    notes?: string;
+    stage?: string;
+    source?: string;
+  }) => {
     return request('/leads', {
       method: 'POST',
       body: JSON.stringify(data)
     });
+  },
+  updateLead: async (leadId: string, data: {
+    name?: string;
+    email?: string;
+    phone?: string;
+    budget?: number;
+    intent?: 'buy' | 'rent';
+    preferredLocation?: string;
+    notes?: string;
+    stage?: string;
+    source?: string;
+  }) => {
+    const res = await request(`/leads/${leadId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data)
+    });
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('viewflow:activity-updated'));
+    }
+    return res;
   },
 
   // Viewings

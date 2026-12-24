@@ -60,7 +60,7 @@ export const DocsView: React.FC<DocsViewProps> = ({ onNavigateTab }) => {
             How ViewFlow Works
           </h1>
           <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
-            Master the core workflows of ViewFlow Real Estate CRM. Learn how to manage properties, streamline buyer leads through the Kanban board, and prevent double-booking tours with collision detection.
+            Master the core workflows of ViewFlow Real Estate CRM. Learn how to manage properties, streamline buyer leads through the Kanban board, and check tours for double-bookings before they are confirmed.
           </p>
         </div>
 
@@ -120,7 +120,7 @@ export const DocsView: React.FC<DocsViewProps> = ({ onNavigateTab }) => {
                   <span>4-Step Quick Start Workflow</span>
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  From listing your first home to closing a deal with signed agreements.
+                  From listing your first home to closing a deal.
                 </p>
               </div>
 
@@ -131,7 +131,7 @@ export const DocsView: React.FC<DocsViewProps> = ({ onNavigateTab }) => {
                   </div>
                   <h3 className="font-bold text-sm text-slate-900 dark:text-white">Add Property Listing</h3>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Upload photos, set pricing, and choose status (Sale or Rent). Cloudinary automatically optimizes high-res photography.
+                    Upload photos (stored in your own Cloudinary account when its credentials are configured on the server), set pricing, and choose status (Sale or Rent). Images are stored as uploaded — no automatic optimization is applied.
                   </p>
                   {onNavigateTab && (
                     <button
@@ -182,7 +182,7 @@ export const DocsView: React.FC<DocsViewProps> = ({ onNavigateTab }) => {
                   </div>
                   <h3 className="font-bold text-sm text-slate-900 dark:text-white">Automated Client Reminders</h3>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    The background scheduler checks every 5 minutes and sends email and WhatsApp reminders for viewings starting within 2 hours — live delivery requires your own email/WhatsApp provider credentials configured on the server (see Email & WhatsApp Setup); without them, reminders are only logged as simulated.
+                    The background scheduler checks every 5 minutes and sends email and WhatsApp reminders for viewings starting within your agency reminder lead time (Settings → Notifications; 2 hours by default) — live delivery requires your own email/WhatsApp provider credentials configured on the server (see Email & WhatsApp Setup); without them, reminders are only logged as simulated.
                   </p>
                   {onNavigateTab && (
                     <button
@@ -218,8 +218,8 @@ export const DocsView: React.FC<DocsViewProps> = ({ onNavigateTab }) => {
                     <span>Listing Allowance by Subscription Tier</span>
                   </h4>
                   <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 list-disc list-inside">
-                    <li><strong>Starter Plan:</strong> Up to 15 active property listings. The quota progress banner at the top shows real-time capacity.</li>
-                    <li><strong>Growth Agency Plan:</strong> Unlimited active property listings.</li>
+                    <li><strong>Starter Plan:</strong> Up to 15 property listings. The quota banner on the Properties page shows how many of the 15 you have used.</li>
+                    <li><strong>Growth Agency Plan:</strong> Unlimited property listings.</li>
                     <li><strong>Enterprise Plan:</strong> Unlimited listings + all Growth features.</li>
                   </ul>
                 </div>
@@ -228,7 +228,7 @@ export const DocsView: React.FC<DocsViewProps> = ({ onNavigateTab }) => {
                   <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                     <h5 className="font-bold text-xs uppercase text-slate-400">Reports & Exporting</h5>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
-                      Download full property inventory spreadsheets via <strong>Export CSV</strong> or generate print-friendly client brochures via <strong>Print PDF</strong>.
+                      On Growth and Enterprise, download the property inventory via <strong>Export CSV</strong>, or open a printable report via <strong>Print-to-PDF</strong> and use your browser print dialog to save it as a PDF — it is not a direct PDF download. Lead pipeline CSV and printable exports are available on every plan.
                     </p>
                   </div>
                   <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
@@ -261,7 +261,7 @@ export const DocsView: React.FC<DocsViewProps> = ({ onNavigateTab }) => {
                   { stage: '2. Contacted', desc: 'Agent has reached out via phone, WhatsApp, or email to qualify buyer interest.' },
                   { stage: '3. Viewing Scheduled', desc: 'A tour date and time slot has been set on the calendar.' },
                   { stage: '4. Offer Made', desc: 'The buyer has made a formal price proposal on the property.' },
-                  { stage: '5. Closed Deal', desc: 'Contracts signed and deposit collected.' }
+                  { stage: '5. Closed Deal', desc: 'The deal is completed.' }
                 ].map((item, idx) => (
                   <div key={idx} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/80 flex items-start gap-3">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
@@ -284,21 +284,21 @@ export const DocsView: React.FC<DocsViewProps> = ({ onNavigateTab }) => {
                   <span>Viewing Calendar & Collision Detection</span>
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  How ViewFlow blocks conflicting tour appointments.
+                  How ViewFlow checks new bookings against existing appointments.
                 </p>
               </div>
 
               <div className="space-y-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 <p>
-                  Real estate tours often suffer from overlapping bookings. ViewFlow contains a smart <strong>Collision Guard</strong> engine:
+                  Real estate tours often suffer from overlapping bookings, so ViewFlow checks each new booking before confirming it:
                 </p>
                 <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-200 space-y-1">
                   <div className="font-bold text-xs flex items-center gap-1.5">
                     <Clock className="w-4 h-4" />
-                    <span>How Collision Detection Works:</span>
+                    <span>How the Double-Booking Check Works:</span>
                   </div>
                   <p>
-                    When an agent or client books a tour for Property A from 2:00 PM to 2:45 PM, the calendar engine automatically locks that slot. Any other client attempting to book Property A during that window will be blocked with an alternate time suggestion.
+                    When an agent or client submits a booking, the API compares it with existing scheduled/confirmed viewings for the same property. If the times overlap, the booking is rejected and the person is asked to choose another slot. No slot is held or locked while the booking form is still open, so a slot shown as available can be taken by someone else first.
                   </p>
                 </div>
               </div>
@@ -346,22 +346,22 @@ export const DocsView: React.FC<DocsViewProps> = ({ onNavigateTab }) => {
                   <span>Plans, Billing & Stripe Portal</span>
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Subscription management with automated card billing and invoicing.
+                  Stripe Checkout subscriptions and the Stripe customer billing portal.
                 </p>
               </div>
 
               <div className="space-y-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
-                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">Instant Stripe Checkout</h4>
+                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">Stripe Checkout</h4>
                   <p>
-                    Select any package (Starter, Growth, or Enterprise) on the Plans page. You are redirected to Stripe's secure checkout page supporting Credit Cards, Google Pay, and Apple Pay.
+                    Select any package (Starter, Growth, or Enterprise) on the Plans page. You are redirected to Stripe's hosted checkout page. Which payment methods appear there (cards, and wallets such as Google Pay or Apple Pay where enabled) depends on the Stripe account configuration and the buyer's device — ViewFlow does not enable specific methods itself.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
                   <h4 className="font-bold text-sm text-slate-900 dark:text-white">Customer Billing Portal</h4>
                   <p>
-                    Active subscribers can click <strong>"Manage Invoices & Cards"</strong> to open their Stripe customer portal. Here you can download official PDF receipts, change credit cards, or cancel subscriptions anytime.
+                    After a first payment, subscribers can click <strong>"Manage billing, invoices & cards"</strong> on the Plans page to open the Stripe customer portal, where invoices/receipts, payment-method updates and cancellation are available subject to the Stripe portal configuration. Existing subscribers cannot start a second checkout (the server blocks it to prevent double billing) — plan changes and cancellation go through the portal, and ViewFlow itself does not prorate plan changes.
                   </p>
                 </div>
               </div>
@@ -427,7 +427,7 @@ export const DocsView: React.FC<DocsViewProps> = ({ onNavigateTab }) => {
                     What happens when my 30-day free trial expires?
                   </div>
                   <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Your existing property and lead data remains completely safe. However, adding new properties or booking new tours will require selecting an active subscription tier.
+                    Your existing data stays in place. Adding new properties is blocked until you select a subscription tier, and plan-gated features (such as WhatsApp alerts and property/calendar exports) switch off.
                   </p>
                 </div>
 

@@ -89,11 +89,11 @@ export const PricingView: React.FC = () => {
             }
             toast.success(`🎉 Payment verified! Your ${res.plan} Plan is now active!`);
           } else {
-            toast.error('Payment could not be verified yet. Please refresh or contact support if your plan does not update.');
+            toast.error('Payment could not be verified yet. Please refresh and check your plan again.');
           }
         }).catch((err) => {
           console.error('Error verifying checkout session:', err);
-          toast.error(err.message || 'Payment verification failed. Please refresh or contact support.');
+          toast.error(err.message || 'Payment verification failed. Please refresh and try again.');
         });
       } else if (params.get('canceled') === 'true') {
         toast.info('Checkout canceled. Your subscription plan was not changed.');
@@ -108,7 +108,7 @@ export const PricingView: React.FC = () => {
       // 1. First try creating Stripe Checkout Session
       const res = await api.createCheckoutSession({ plan, billingCycle });
       if (res && res.success && res.url) {
-        toast.info('Redirecting to Stripe secure checkout...');
+        toast.info('Redirecting to Stripe checkout...');
         window.location.href = res.url;
         return;
       }
@@ -117,6 +117,22 @@ export const PricingView: React.FC = () => {
       // Stripe payment. Surface the server error honestly.
       toast.error(res?.error || 'Failed to initialize Stripe checkout');
     } catch (err: any) {
+      if (err?.code === 'EXISTING_SUBSCRIPTION' || err?.status === 409) {
+        // Already subscribed: a second checkout would double-bill, so the
+        // server refuses it. Route to the billing portal to change/cancel.
+        toast.info('You already have an active subscription. Opening the Stripe billing portal — change or cancel your plan there instead of starting a second checkout.');
+        try {
+          const portal = await api.createPortalSession();
+          if (portal && portal.success && portal.url) {
+            window.location.href = portal.url;
+            return;
+          }
+          toast.error('Could not open the billing portal automatically. Use "Manage billing, invoices & cards" at the top of this page.');
+        } catch {
+          toast.error('Could not open the billing portal automatically. Use "Manage billing, invoices & cards" at the top of this page.');
+        }
+        return;
+      }
       toast.error(err.message || 'Error processing checkout');
     } finally {
       setUpdatingSubscription(false);
@@ -209,8 +225,8 @@ export const PricingView: React.FC = () => {
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
               {isTrial
-                ? 'You are on a free trial — no card charged yet. Start any tier below to keep service uninterrupted after the trial.'
-                : `Billed ${billingCycle} • Renews automatically on the 1st of every cycle`}
+                ? 'You are on a free trial — no card required, and nothing is charged unless you subscribe. Start any tier below before the trial ends.'
+                : `Billed ${billingCycle} through Stripe • Renews automatically until cancelled`}
             </p>
           </div>
         </div>
@@ -267,11 +283,11 @@ export const PricingView: React.FC = () => {
             
             <div className="pt-3 border-t border-slate-800">
               <ul className="space-y-2.5 text-xs text-slate-300">
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-blue-400 shrink-0" /> Up to 15 Active Properties</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-blue-400 shrink-0" /> Conflict-free Viewing Calendar</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-blue-400 shrink-0" /> Up to 15 Properties</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-blue-400 shrink-0" /> Viewing Calendar with Double-Booking Checks</li>
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-blue-400 shrink-0" /> Public Self-Booking Client Portal</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-blue-400 shrink-0" /> Standard Email Confirmations</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-blue-400 shrink-0" /> Cloud Media Uploads</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-blue-400 shrink-0" /> Email Confirmations (your SMTP setup)</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-blue-400 shrink-0" /> Property Photo Uploads (your Cloudinary account)</li>
               </ul>
             </div>
           </div>
@@ -326,10 +342,10 @@ export const PricingView: React.FC = () => {
               <ul className="space-y-2.5 text-xs text-slate-200">
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> <strong>Unlimited</strong> Property Listings</li>
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Drag & Drop Kanban Pipeline</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> WhatsApp (Meta Cloud API) & <strong>email alerts</strong></li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Custom Dynamic Templates & Chips</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Post-Viewing Feedback & Offer Loop</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> In-app activity notifications</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> WhatsApp alerts (Meta Cloud API, your account) & email reminders</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Custom WhatsApp Reminder Template</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Property & Calendar CSV Exports</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Printable Reports (print-to-PDF)</li>
               </ul>
             </div>
           </div>
@@ -372,15 +388,15 @@ export const PricingView: React.FC = () => {
                 <div className="text-[11px] text-emerald-400 font-medium mt-1">Billed $1,908 annually (Save $480)</div>
               )}
             </div>
-            <p className="text-xs text-slate-400">Large brokerages, multi-office franchises, and luxury agencies.</p>
+            <p className="text-xs text-slate-400">Large brokerages and luxury agencies with bigger portfolios.</p>
 
             <div className="pt-3 border-t border-slate-800">
               <ul className="space-y-2.5 text-xs text-slate-300">
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Unlimited Property Listings</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> WhatsApp (Meta Cloud API) & email alerts</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Executive CSV & PDF Exports</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Highest plan limits</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Custom Templates & Feedback Loop</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> WhatsApp alerts (Meta Cloud API, your account) & email reminders</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Property & Calendar CSV Exports</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Printable Reports (print-to-PDF)</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Custom WhatsApp Reminder Template</li>
               </ul>
             </div>
           </div>
@@ -409,11 +425,11 @@ export const PricingView: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-400 leading-relaxed">
           <div>
             <div className="font-semibold text-slate-200 mb-1">Can I change plans at any time?</div>
-            Yes. Choose a tier above to change plans through Stripe checkout. After your first payment, the billing portal (top of this page) handles cards, invoices and cancellation.
+            If you are on the trial, choose a tier above to start that plan through Stripe checkout. If you already have an active subscription, a second checkout is blocked so you cannot be billed twice — change or cancel your plan in the Stripe billing portal (top of this page) instead. ViewFlow itself does not prorate plan changes.
           </div>
           <div>
             <div className="font-semibold text-slate-200 mb-1">What payment methods are supported?</div>
-            Major credit cards (Visa, MasterCard, American Express) are accepted through Stripe checkout. Invoices are available in the billing portal after subscribing.
+            Checkout is hosted by Stripe. The payment methods shown there (cards, and wallets such as Google Pay or Apple Pay where enabled) depend on the Stripe account configuration and your device. Invoices are available in the billing portal after subscribing, subject to the portal configuration.
           </div>
         </div>
       </div>

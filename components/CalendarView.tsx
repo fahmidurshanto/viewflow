@@ -225,8 +225,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   const handlePrintPDF = () => {
     if (!canAccess('allowPdfExport')) {
       setUpgradeModalInfo({
-        title: 'Viewing Agenda PDF Locked',
-        description: 'Generating printable viewing agenda PDF dossiers requires a Growth or Enterprise plan.',
+        title: 'Printable Viewing Report Locked',
+        description: 'Opening the printable viewing report (print-to-PDF via your browser print dialog) requires a Growth or Enterprise plan.',
         requiredPlan: 'Growth'
       });
       setUpgradeModalOpen(true);
@@ -296,19 +296,19 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             <span>Export CSV</span>
           </button>
 
-          {/* Print PDF */}
+          {/* Print-to-PDF (printable report) */}
           <button
             type="button"
             onClick={handlePrintPDF}
             className="px-3.5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 hover:text-white border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95"
-            title="Print Viewing Agenda PDF"
+            title="Open printable viewing agenda (print-to-PDF)"
           >
             {!canAccess('allowPdfExport') ? (
               <Lock className="w-3.5 h-3.5 text-amber-400" />
             ) : (
               <Printer className="w-3.5 h-3.5 text-blue-400" />
             )}
-            <span>Print PDF</span>
+            <span>Print-to-PDF</span>
           </button>
 
           <button
@@ -636,7 +636,7 @@ Please let me know if you need any directions or have questions prior to our vis
                 <div className="text-xs">
                   <div className="font-semibold text-slate-900 dark:text-white">Double-Booking Guard</div>
                   <div className="text-slate-400 mt-0.5">
-                    Warns and blocks any viewing overlapping within 45 minutes of existing appointments.
+                    A new booking that overlaps an existing scheduled/confirmed viewing for the same property is rejected, and another slot must be chosen.
                   </div>
                 </div>
               </div>
@@ -646,7 +646,7 @@ Please let me know if you need any directions or have questions prior to our vis
                 <div className="text-xs">
                   <div className="font-semibold text-slate-900 dark:text-white">Auto Lead Promotion</div>
                   <div className="text-slate-400 mt-0.5">
-                    Scheduling a viewing automatically advances the lead stage in the Kanban pipeline.
+                    Booking a viewing moves a lead from New Enquiries or Contacted to Viewing Scheduled in the pipeline.
                   </div>
                 </div>
               </div>
@@ -656,7 +656,7 @@ Please let me know if you need any directions or have questions prior to our vis
                 <div className="text-xs">
                   <div className="font-semibold text-slate-900 dark:text-white">WhatsApp / Email Reminders</div>
                   <div className="text-slate-400 mt-0.5">
-                    Templates are controlled in Settings → Notifications. Live delivery needs your email/WhatsApp provider credentials configured on the server.
+                    The scheduler checks every 5 minutes against your reminder lead time in Settings → Notifications. Live delivery needs your email/WhatsApp provider credentials on the server; without them, reminders are only logged as simulated.
                   </div>
                 </div>
               </div>

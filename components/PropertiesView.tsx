@@ -234,7 +234,7 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
     if (!canAccess('allowPdfExport')) {
       setUpgradeModalInfo({
         title: 'Spreadsheet Export Locked',
-        description: 'Exporting CSV inventory and financial reports requires a Growth or Enterprise plan.',
+        description: 'Exporting the property inventory to CSV requires a Growth or Enterprise plan.',
         requiredPlan: 'Growth'
       });
       setUpgradeModalOpen(true);
@@ -247,8 +247,8 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
   const handlePrintPDF = () => {
     if (!canAccess('allowPdfExport')) {
       setUpgradeModalInfo({
-        title: 'Executive PDF Dossier Locked',
-        description: 'Generating branded PDF portfolio dossiers requires a Growth or Enterprise plan.',
+        title: 'Printable Portfolio Report Locked',
+        description: 'Opening the printable portfolio report (print-to-PDF via your browser print dialog) requires a Growth or Enterprise plan.',
         requiredPlan: 'Growth'
       });
       setUpgradeModalOpen(true);
@@ -261,7 +261,7 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
     if (isQuotaReached(properties.length)) {
       setUpgradeModalInfo({
         title: 'Property Listing Limit Reached',
-        description: `You have reached the maximum limit of ${limits.maxProperties} active properties allowed on the ${userPlan} plan. Upgrade to Growth for unlimited listings.`,
+        description: `You have reached the maximum limit of ${limits.maxProperties} properties allowed on the ${userPlan} plan. Upgrade to Growth for unlimited property listings.`,
         requiredPlan: 'Growth'
       });
       setUpgradeModalOpen(true);
@@ -329,19 +329,19 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
             <span>Export CSV</span>
           </button>
 
-          {/* Print PDF */}
+          {/* Print-to-PDF (printable report) */}
           <button
             type="button"
             onClick={handlePrintPDF}
             className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95"
-            title="Print Portfolio PDF Report"
+            title="Open printable portfolio report (print-to-PDF)"
           >
             {!canAccess('allowPdfExport') ? (
               <Lock className="w-3.5 h-3.5 text-amber-500" />
             ) : (
               <Printer className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" />
             )}
-            <span>Print PDF</span>
+            <span>Print-to-PDF</span>
           </button>
 
           <button

@@ -19,25 +19,36 @@ must be running for login, data and billing to work.
   status), create/edit/delete listings, upload property images, and share a
   public booking link per property.
 - **Lead pipeline** — visual board of leads by stage
-  (Enquiry → Contacted → Viewing → Offer → Closed), lead details, notes and
-  activity history.
+  (Enquiry → Contacted → Viewing → Offer → Closed), buy/rent intent per lead
+  (sale value and monthly-rent potential are totalled separately), lead
+  details, notes and activity history.
 - **Viewing calendar** — schedule viewings, see availability, update viewing
-  status and record feedback. The API rejects double-bookings for the same
-  slot.
+  status and record feedback. The API checks each new booking against
+  existing scheduled/confirmed viewings for the same property and rejects
+  overlaps (no slot is held while a booking form is open).
 - **Tasks & follow-ups** — create and track tasks with priority, due date and
   links to a lead or property.
 - **Notifications** — activity feed with unread state (bookings, stage
   changes, reminders).
 - **Plans & billing** — Starter / Growth / Enterprise plans with monthly or
   yearly billing through Stripe Checkout, plus the Stripe billing portal.
-  Plan limits (e.g. property count, WhatsApp, PDF export) gate features in
-  the UI.
-- **Settings & integrations** — agency profile, email/WhatsApp reminder
-  templates and toggles, and test-send buttons. Live delivery is optional
-  and uses your own provider credentials on the server (Gmail SMTP for
-  email, Meta WhatsApp Cloud API for WhatsApp); without them, messages
-  are simulated and only logged.
-- **Exports** — CSV export and printable PDF-style reports.
+  Plan limits (property count, WhatsApp, property/calendar exports) gate
+  features in the UI. Existing subscribers cannot start a second checkout
+  (the API returns 409 `EXISTING_SUBSCRIPTION` to prevent double billing) —
+  the UI routes them to the Stripe billing portal to change or cancel, and
+  ViewFlow itself does not prorate plan changes. Payment methods shown at Checkout
+  (cards, and wallets such as Google Pay / Apple Pay where enabled) depend
+  on the Stripe account configuration.
+- **Settings** — agency profile, email/WhatsApp reminder templates and
+  toggles, reminder lead time, and test-send buttons. The server scheduler
+  checks every 5 minutes for viewings inside that lead time. Live delivery
+  is optional and uses your own provider credentials on the server (Gmail
+  SMTP for email, Meta WhatsApp Cloud API for WhatsApp); without them,
+  messages are simulated and only logged.
+- **Exports** — CSV downloads and printable reports. The printable report
+  opens in the browser; use the print dialog's Save as PDF — it is not a
+  direct PDF download. Property/calendar exports need Growth or Enterprise;
+  lead pipeline export works on every plan.
 - **In-app docs** — interactive documentation view, also reachable at
   `/docs`.
 - **Dark / light theme** throughout, with toast notifications.
@@ -65,33 +76,61 @@ landing view, signed-in users get the app with sidebar tabs.
 | `/` — Viewing Calendar | Scheduled viewings |
 | `/` — Tasks & Follow-ups | Task list |
 | `/` — Plans & Billing | Subscription plans and Stripe billing |
-| `/` — Settings & Integrations | Agency and reminder settings |
+| `/` — Settings | Agency and reminder settings |
 | `/` — Docs | In-app documentation |
 | `/book/[propertyId]` | Public viewing-booking page for one property |
 | `/docs` | Documentation page |
 
-## Getting started
+## Getting started (local development)
 
-Prerequisites: Node.js 20+ (see `.nvmrc`) and npm, plus the
-[viewflow-server](https://github.com/fahmidurshanto/viewflow-server) API
-running (default `http://localhost:5000`).
+Prerequisites: Node.js 20+ (see `.nvmrc`) and npm.
+
+**Start the API server first.** This frontend has no data of its own — login,
+properties, leads and billing all come from the companion
+[viewflow-server](https://github.com/fahmidurshanto/viewflow-server), which
+listens on port 5000 by default. Follow that repo's README to configure its
+`.env` (MongoDB, `JWT_SECRET`, …) and run it, then come back here. For demo
+data, use the server repo's seed path (`npm run seed`, development only) as
+documented in the server README — there is no seed or demo account in this
+frontend repo.
+
+Then, in a second terminal:
 
 ```bash
 git clone https://github.com/fahmidurshanto/viewflow.git
 cd viewflow
 npm ci
+```
+
+Create `.env.local` in the project root pointing at the API (including the
+`/api` suffix):
+
+```bash
+# .env.local
+NEXT_PUBLIC_API_URL=http://localhost:5000/api
+```
+
+Then start the frontend:
+
+```bash
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-### Environment variables
+CORS note: when the API server runs in non-production (development) mode it
+allows `http://localhost:3000` (and `127.0.0.1:3000`), so the setup above
+works without extra configuration. In production, localhost is not allowed:
+set the server's `FRONTEND_URL` to this frontend's exact origin (additional
+exact origins can be listed in `CORS_ORIGINS`) and restart the server. There
+is no wildcard subdomain allowance — the API uses credentialed CORS and
+cookies, so every frontend origin must be listed exactly.
 
-Create a `.env.local` file if the API is not on the default address:
+### Environment variables
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | No | Base URL of the ViewFlow API, including `/api`. Defaults to `http://localhost:5000/api`. |
+| `NEXT_PUBLIC_API_URL` | Yes for anything other than the default local API | Base URL of the ViewFlow API, including `/api`. Set it in `.env.local` as shown above; if unset it defaults to `http://localhost:5000/api`. It is inlined into the client bundle at build time, so rebuild after changing it. |
 
 ## Scripts
 
@@ -102,7 +141,7 @@ Create a `.env.local` file if the API is not on the default address:
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
 
-There is no automated test suite in this repository yet.
+There is no automated test suite in this frontend repository yet — verify changes with `npm run build`, `npx tsc --noEmit`, `npm run lint` and a manual pass in the browser. (The companion server repo does have a `node:test` suite; see its README.)
 
 ## Project structure
 
@@ -133,9 +172,12 @@ full API reference.
 
 | Plan | Monthly | Yearly (per month) | Highlights |
 | --- | --- | --- | --- |
-| Starter | $29 | $23 | Up to 15 properties, lead pipeline |
-| Growth | $79 | $63 | Unlimited properties, WhatsApp reminders (Meta Cloud API, when configured), PDF export, custom templates |
-| Enterprise | $199 | $159 | Everything in Growth, highest limits |
+| Starter | $29 | $23 | Up to 15 properties, lead pipeline, viewing calendar with double-booking checks, public booking page, email confirmations/reminders via your own Gmail SMTP setup |
+| Growth | $79 | $63 | Unlimited properties, WhatsApp reminders + custom WhatsApp template (Meta Cloud API, your own credentials), property/calendar CSV exports and printable (print-to-PDF) reports |
+| Enterprise | $199 | $159 | Everything in Growth. Note: today Enterprise has the same implemented limits and feature flags as Growth — there is no extra Enterprise-only feature in the code yet. |
+
+New accounts start on a 30-day trial with no card required; nothing is
+charged unless a plan is subscribed through Stripe Checkout.
 
 ## Deployment
 
@@ -170,8 +212,8 @@ npm run start        # serves on port 3000
 ```
 
 Put it behind your reverse proxy (nginx/Caddy) with HTTPS, or run the same
-commands in a Node 20+ container. For local development, `npm run dev`
-with the API on `http://localhost:5000` needs no environment variable.
+commands in a Node 20+ container. For local development, follow "Getting started" above (`npm run dev` with
+`.env.local` pointing at the API on `http://localhost:5000`).
 
 ## Companion repository
 

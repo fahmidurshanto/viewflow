@@ -178,7 +178,7 @@ function PublicBookingContent() {
           <Building2 className="w-6 h-6 text-white" />
         </div>
         <div className="w-7 h-7 border-3 border-blue-500 border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Loading viewing calendar & verified listing...</p>
+        <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Loading viewing calendar and listing...</p>
       </div>
     );
   }
@@ -293,7 +293,7 @@ function PublicBookingContent() {
             </h2>
             <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm mb-6 leading-relaxed">
               Thank you, <span className="font-semibold text-slate-900 dark:text-white">{clientName}</span>. Your private viewing appointment for{' '}
-              <span className="font-semibold text-blue-600 dark:text-blue-400">{property.title}</span> has been confirmed in our live agent calendar.
+              <span className="font-semibold text-blue-600 dark:text-blue-400">{property.title}</span> has been booked in the agent calendar.
             </p>
 
             {/* Summary Ticket */}
@@ -320,14 +320,14 @@ function PublicBookingContent() {
               </div>
               <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-200 dark:border-slate-700/80">
                 <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-blue-500" /> Notification Sent:
+                  <Mail className="w-3.5 h-3.5 text-blue-500" /> Email for confirmation:
                 </span>
                 <span className="font-bold text-blue-600 dark:text-blue-400 truncate max-w-[200px]">{clientEmail}</span>
               </div>
             </div>
 
             <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mb-6">
-              Our agent has received your request and will meet you at the property. You can also message the agent on WhatsApp for directions.
+              The agency can see this booking in their calendar. You can also message the agent on WhatsApp for directions.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -572,7 +572,7 @@ Could you please confirm the appointment? Looking forward to meeting you!`
                   {loadingSlots ? (
                     <div className="py-8 text-center text-xs text-slate-500 flex items-center justify-center gap-2 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border border-slate-200 dark:border-slate-800">
                       <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-                      <span>Checking real-time calendar availability...</span>
+                      <span>Checking calendar availability...</span>
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
@@ -703,7 +703,7 @@ Could you please confirm the appointment? Looking forward to meeting you!`
       <footer className="border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500 dark:text-slate-400 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xs">
         <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>Powered by <strong>ViewFlow CRM</strong> • Direct Agent Reservation Calendar</span>
-          <span className="text-[11px] text-slate-500 dark:text-slate-400">Confirmation is sent to your email after booking</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">Your booking details are shown on this page after you book</span>
         </div>
       </footer>
     </div>

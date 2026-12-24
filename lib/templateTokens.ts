@@ -20,7 +20,7 @@ export interface TemplateTokenOverrides {
 export const TEMPLATE_TOKENS: TemplateToken[] = [
   { token: '{clientName}', label: 'Client Name', sample: 'Sarah Jenkins' },
   { token: '{propertyTitle}', label: 'Property Title', sample: 'Modern Waterfront Luxury Villa' },
-  { token: '{viewingDate}', label: 'Viewing Date', sample: 'Tomorrow (Wed, Oct 22)' },
+  { token: '{viewingDate}', label: 'Viewing Date', sample: 'Wed, Oct 22' },
   { token: '{viewingTime}', label: 'Viewing Time', sample: '10:00 AM' },
   { token: '{duration}', label: 'Duration', sample: '45 mins' },
   { token: '{location}', label: 'Address / City', sample: '124 Marina Blvd, Miami, FL' },
