@@ -327,7 +327,7 @@ function PublicBookingContent() {
             </div>
 
             <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mb-6">
-              Our agent has received your request and will meet you at the property. You can also directly ping the agent on WhatsApp for instant directions.
+              Our agent has received your request and will meet you at the property. You can also message the agent on WhatsApp for directions.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center">

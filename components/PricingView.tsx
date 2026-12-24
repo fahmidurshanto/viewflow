@@ -326,10 +326,10 @@ export const PricingView: React.FC = () => {
               <ul className="space-y-2.5 text-xs text-slate-200">
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> <strong>Unlimited</strong> Property Listings</li>
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Drag & Drop Kanban Pipeline</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Automated <strong>WhatsApp & Email Alerts</strong></li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> WhatsApp (Meta Cloud API) & <strong>email alerts</strong></li>
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Custom Dynamic Templates & Chips</li>
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Post-Viewing Feedback & Offer Loop</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Real-time Notification Engine</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> In-app activity notifications</li>
               </ul>
             </div>
           </div>
@@ -377,9 +377,9 @@ export const PricingView: React.FC = () => {
             <div className="pt-3 border-t border-slate-800">
               <ul className="space-y-2.5 text-xs text-slate-300">
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Unlimited Property Listings</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Automated WhatsApp & Email Alerts</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> WhatsApp (Meta Cloud API) & email alerts</li>
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Executive CSV & PDF Exports</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Dedicated High-Volume Gmail SMTP</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Highest plan limits</li>
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400 shrink-0" /> Custom Templates & Feedback Loop</li>
               </ul>
             </div>

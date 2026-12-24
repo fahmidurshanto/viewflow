@@ -115,7 +115,7 @@ const plans = [
     monthly: 79,
     yearly: 63,
     description: 'Complete pipeline power for active, expanding agencies.',
-    features: ['Unlimited property listings', 'WhatsApp and email alerts', 'Custom reminder templates', 'Feedback and offer loop', 'CSV and PDF exports'],
+    features: ['Unlimited property listings', 'WhatsApp alerts via Meta Cloud API', 'Custom reminder templates', 'Feedback and offer loop', 'CSV and PDF exports'],
     featured: true,
   },
   {
@@ -409,7 +409,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onLoginSuccess }) => {
               <article className="rounded-3xl border border-white/10 bg-gradient-to-br from-blue-600 to-indigo-700 p-7 sm:p-9">
                 <BellRing className="h-10 w-10 text-blue-100" aria-hidden="true" />
                 <h3 className="mt-6 text-2xl font-extrabold">Reminders before people forget</h3>
-                <p className="mt-3 leading-7 text-blue-100">Configure email and WhatsApp reminder templates and toggles from agency settings, with activity notifications inside the workspace.</p>
+                <p className="mt-3 leading-7 text-blue-100">Configure email and WhatsApp reminder templates and toggles from agency settings — live delivery uses your own Gmail SMTP and Meta WhatsApp Cloud API credentials on the server — with activity notifications inside the workspace.</p>
                 <div className="mt-8 rounded-2xl bg-white/12 p-4 text-sm font-semibold text-white ring-1 ring-white/20">
                   Viewing tomorrow at 10:00 AM — buyer and agent stay aligned.
                 </div>

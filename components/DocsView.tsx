@@ -182,7 +182,7 @@ export const DocsView: React.FC<DocsViewProps> = ({ onNavigateTab }) => {
                   </div>
                   <h3 className="font-bold text-sm text-slate-900 dark:text-white">Automated Client Reminders</h3>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    The background scheduler automatically dispatches email and WhatsApp reminders 2 hours prior to tours to eliminate no-shows.
+                    The background scheduler checks every 5 minutes and sends email and WhatsApp reminders for viewings starting within 2 hours — live delivery requires your own email/WhatsApp provider credentials configured on the server (see Email & WhatsApp Setup); without them, reminders are only logged as simulated.
                   </p>
                   {onNavigateTab && (
                     <button
@@ -377,22 +377,22 @@ export const DocsView: React.FC<DocsViewProps> = ({ onNavigateTab }) => {
                   <span>Email & WhatsApp Notifications Setup</span>
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Free communication channels for tour confirmations and reminders.
+                  Optional notification channels for tour confirmations and reminders. Both need your own provider credentials on the server — without them, messages are only simulated in the server log.
                 </p>
               </div>
 
               <div className="space-y-4 text-xs text-slate-600 dark:text-slate-300">
                 <div className="p-4 rounded-2xl bg-blue-50/80 dark:bg-slate-800/50 border border-blue-200/80 dark:border-slate-700 space-y-2">
-                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">Gmail SMTP (100% Free)</h4>
+                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">Email via Gmail SMTP (optional)</h4>
                   <p>
-                    No paid third-party email providers (like SendGrid or Mailgun) required! Configure a standard Google 16-character App Password in Settings to enable automated confirmation emails.
+                    Set GMAIL_USER and GMAIL_APP_PASSWORD (a Google App Password, which requires 2-Step Verification on the Google account) in the server .env file. Sending uses your own Gmail account and is subject to Google sending limits. Without these credentials, emails are simulated and only written to the server log.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-emerald-50/80 dark:bg-slate-800/50 border border-emerald-200/80 dark:border-slate-700 space-y-2">
-                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">WhatsApp Direct Alerts (CallMeBot)</h4>
+                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">WhatsApp via Meta Cloud API (optional)</h4>
                   <p>
-                    Connect your WhatsApp number to receive real-time notifications on your smartphone the moment a client books a viewing tour.
+                    Create your own Meta app with a WhatsApp Business number, then set WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID in the server .env file (optionally WHATSAPP_PHONE, WHATSAPP_TEMPLATE_NAME and WHATSAPP_TEMPLATE_LANG). Meta pricing, message-template approval and 24-hour customer-service window rules apply. Without these credentials, WhatsApp alerts are simulated and only written to the server log — no live message is sent.
                   </p>
                 </div>
               </div>

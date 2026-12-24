@@ -33,7 +33,10 @@ must be running for login, data and billing to work.
   Plan limits (e.g. property count, WhatsApp, PDF export) gate features in
   the UI.
 - **Settings & integrations** — agency profile, email/WhatsApp reminder
-  templates and toggles, and test-send buttons.
+  templates and toggles, and test-send buttons. Live delivery is optional
+  and uses your own provider credentials on the server (Gmail SMTP for
+  email, Meta WhatsApp Cloud API for WhatsApp); without them, messages
+  are simulated and only logged.
 - **Exports** — CSV export and printable PDF-style reports.
 - **In-app docs** — interactive documentation view, also reachable at
   `/docs`.
@@ -131,7 +134,7 @@ full API reference.
 | Plan | Monthly | Yearly (per month) | Highlights |
 | --- | --- | --- | --- |
 | Starter | $29 | $23 | Up to 15 properties, lead pipeline |
-| Growth | $79 | $63 | Unlimited properties, WhatsApp reminders, PDF export, custom templates |
+| Growth | $79 | $63 | Unlimited properties, WhatsApp reminders (Meta Cloud API, when configured), PDF export, custom templates |
 | Enterprise | $199 | $159 | Everything in Growth, highest limits |
 
 ## Deployment

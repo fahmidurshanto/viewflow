@@ -396,7 +396,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
                   Automated WhatsApp Viewing Alerts
                 </div>
                 <div className="text-xs text-slate-400">
-                  Dispatches instant mobile alerts directly to WhatsApp (high open-rate, no carrier SMS fees).
+                  Sends viewing alerts through the Meta WhatsApp Cloud API when WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID are configured on the server; without them, alerts are only logged as simulated.
                 </div>
               </div>
               <input
@@ -485,7 +485,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
                 if (!canAccess('allowWhatsApp')) {
                   setUpgradeModalInfo({
                     title: 'WhatsApp Automation Locked',
-                    description: 'Automated WhatsApp viewing reminders and client messaging are available on Growth and Enterprise plans.',
+                    description: 'Automated WhatsApp viewing reminders (via Meta Cloud API, configured on the server) are available on Growth and Enterprise plans.',
                     requiredPlan: 'Growth'
                   });
                   setUpgradeModalOpen(true);
@@ -716,7 +716,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
                 Direct WhatsApp Client Connect
               </div>
               <p className="text-xs text-slate-400 leading-relaxed">
-                When clients book via your link, an instant pre-filled WhatsApp button opens a 1-to-1 chat with appointment details. Zero third-party fees or API keys.
+                When clients book via your link, a pre-filled WhatsApp button opens a 1-to-1 chat with appointment details. This manual chat link needs no API keys and is separate from automated Meta Cloud API alerts.
               </p>
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(

@@ -656,7 +656,7 @@ Please let me know if you need any directions or have questions prior to our vis
                 <div className="text-xs">
                   <div className="font-semibold text-slate-900 dark:text-white">WhatsApp / Email Reminders</div>
                   <div className="text-slate-400 mt-0.5">
-                    Reminder timing and templates are controlled in Settings → Notifications.
+                    Templates are controlled in Settings → Notifications. Live delivery needs your email/WhatsApp provider credentials configured on the server.
                   </div>
                 </div>
               </div>
