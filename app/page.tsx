@@ -127,7 +127,7 @@ function MainApp() {
   }
 
   return (
-    <div className="app-shell flex flex-col md:flex-row min-h-screen font-sans selection:bg-blue-600 selection:text-white transition-colors duration-200">
+    <div className="app-shell flex min-h-dvh flex-col md:h-dvh md:flex-row md:overflow-hidden font-sans selection:bg-blue-600 selection:text-white transition-colors duration-200">
       {/* Mobile Top Header (Visible only on small screens) */}
       <header className="md:hidden glass-panel sticky top-0 z-40 px-4 py-3 border-b border-slate-800/80 flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-2.5">
@@ -189,7 +189,7 @@ function MainApp() {
       />
 
       {/* Main Content Area */}
-      <main className="app-main flex-1 p-3.5 sm:p-6 md:p-8 pb-24 md:pb-8 w-full min-w-0 overflow-y-auto">
+      <main className="app-main w-full min-w-0 min-h-0 flex-1 p-3.5 pb-24 sm:p-6 md:overflow-y-auto md:p-8 md:pb-8">
         {/* Desktop Top Header Bar */}
         <div className="app-page-header hidden md:flex items-center justify-between pb-4 mb-5 border-b border-slate-200 dark:border-slate-800/60">
           <div>

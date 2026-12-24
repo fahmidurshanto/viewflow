@@ -93,11 +93,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         />
       )}
 
-      {/* Sidebar Container: Fixed drawer on mobile, static on desktop */}
+      {/* Sidebar: fixed drawer on mobile, sticky full-height rail on desktop */}
       <aside
         ref={asideRef}
         aria-label="Primary"
-        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-72 shrink-0 flex-col border-r border-[#e2e8f0] glass-panel transition-[transform,visibility] duration-300 ease-in-out dark:border-white/10 md:static md:w-64 md:translate-x-0 md:visible ${
+        className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-72 shrink-0 flex-col border-r border-[#e2e8f0] glass-panel transition-[transform,visibility] duration-300 ease-in-out dark:border-white/10 md:sticky md:top-0 md:h-dvh md:w-64 md:translate-x-0 md:visible ${
           isOpenMobile ? 'visible translate-x-0 shadow-2xl' : 'invisible -translate-x-full'
         }`}
       >
@@ -132,7 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Navigation — scrolls on short viewports so the footer stays reachable */}
-        <nav aria-label="Primary" className="flex-1 overflow-y-auto px-4 py-4">
+        <nav aria-label="Primary" className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
           {navGroups.map((group, groupIndex) => (
             <div key={group.label} className={groupIndex > 0 ? 'mt-6' : undefined}>
               <div className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#64748b] dark:text-[#94a3b8]">
