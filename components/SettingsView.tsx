@@ -256,11 +256,11 @@ If you need to reschedule or have any questions ahead of time, please reply dire
   }
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="w-full space-y-6">
 
       <form onSubmit={handleSave} className="space-y-6 pb-24">
         {/* Section navigation */}
-        <nav aria-label="Settings sections" className="fixed top-16 md:top-4 left-3 right-3 md:left-72 md:right-8 z-30 px-2 py-2 bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-lg backdrop-blur-md rounded-2xl max-w-4xl">
+        <nav aria-label="Settings sections" className="fixed top-16 md:top-4 left-3 right-3 md:left-72 md:right-8 z-30 px-2 py-2 bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-lg backdrop-blur-md rounded-2xl">
           <div className="flex gap-1.5 overflow-x-auto pb-0.5">
             {[
               { id: 'settings-branding', label: 'Branding' },
