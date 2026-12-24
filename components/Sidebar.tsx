@@ -1,24 +1,24 @@
 'use client';
 
-import { 
-  Building2, 
-  CalendarDays, 
-  Users2, 
-  CheckSquare2, 
-  BarChart3, 
-  Compass, 
-  Settings, 
-  Sun, 
-  Moon, 
-  LogIn, 
+import {
+  Building2,
+  CalendarDays,
+  Users2,
+  CheckSquare2,
+  BarChart3,
+  Compass,
+  Settings,
+  Sun,
+  Moon,
+  LogIn,
   LogOut,
   X,
   CreditCard,
-  Sparkles,
   BookOpen
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { usePlanAccess } from '@/hooks/usePlanAccess';
+import { useModalFocus } from '@/hooks/useModalFocus';
 
 interface SidebarProps {
   activeTab: string;
@@ -30,10 +30,10 @@ interface SidebarProps {
   onCloseMobile?: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ 
-  activeTab, 
-  setActiveTab, 
-  theme, 
+export const Sidebar: React.FC<SidebarProps> = ({
+  activeTab,
+  setActiveTab,
+  theme,
   toggleTheme,
   onOpenAuth,
   isOpenMobile,
@@ -41,214 +41,231 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { user, logout } = useAuth();
   const { isTrial, trialDaysLeft, isTrialExpired } = usePlanAccess();
-  const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
-    { id: 'properties', label: 'Properties', icon: Building2 },
-    { id: 'pipeline', label: 'Lead Pipeline', icon: Users2 },
-    { id: 'calendar', label: 'Viewing Calendar', icon: CalendarDays },
-    { id: 'tasks', label: 'Tasks & Follow-ups', icon: CheckSquare2 },
-    { id: 'pricing', label: 'Plans & Billing', icon: CreditCard },
-    { id: 'settings', label: 'Settings', icon: Settings },
-    { id: 'docs', label: 'Docs', icon: BookOpen },
+  // Mobile drawer: Escape closes, Tab is trapped, focus returns to the opener.
+  const asideRef = useModalFocus<HTMLElement>(!!isOpenMobile, onCloseMobile);
+
+  const navGroups = [
+    {
+      label: 'Workspace',
+      items: [
+        { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
+        { id: 'properties', label: 'Properties', icon: Building2 },
+        { id: 'pipeline', label: 'Lead Pipeline', icon: Users2 },
+        { id: 'calendar', label: 'Viewing Calendar', icon: CalendarDays },
+        { id: 'tasks', label: 'Tasks & Follow-ups', icon: CheckSquare2 },
+      ],
+    },
+    {
+      label: 'Manage',
+      items: [
+        { id: 'pricing', label: 'Plans & Billing', icon: CreditCard },
+        { id: 'settings', label: 'Settings', icon: Settings },
+        { id: 'docs', label: 'Docs', icon: BookOpen },
+      ],
+    },
   ];
+
+  const themeButton = (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-pressed={theme === 'dark'}
+      aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+      title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+      className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#64748b] transition-colors hover:bg-[#f1f5f9] hover:text-[#0f172a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-[#94a3b8] dark:hover:bg-white/5 dark:hover:text-white"
+    >
+      {theme === 'dark' ? (
+        <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
+      ) : (
+        <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
+      )}
+    </button>
+  );
 
   return (
     <>
       {/* Mobile Backdrop Overlay */}
       {isOpenMobile && (
-        <div 
+        <div
+          aria-hidden="true"
           onClick={onCloseMobile}
-          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 md:hidden transition-opacity duration-300" 
+          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 md:hidden transition-opacity duration-300"
         />
       )}
 
       {/* Sidebar Container: Fixed drawer on mobile, static on desktop */}
-      <aside 
-        className={`fixed inset-y-0 left-0 z-50 w-72 md:w-64 glass-panel border-r border-slate-800 flex flex-col justify-between shrink-0 h-screen transition-transform duration-300 ease-in-out md:static md:translate-x-0 ${
-          isOpenMobile ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0'
+      <aside
+        ref={asideRef}
+        aria-label="Primary"
+        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-72 shrink-0 flex-col border-r border-[#e2e8f0] glass-panel transition-[transform,visibility] duration-300 ease-in-out dark:border-white/10 md:static md:w-64 md:translate-x-0 md:visible ${
+          isOpenMobile ? 'visible translate-x-0 shadow-2xl' : 'invisible -translate-x-full'
         }`}
       >
-        <div>
-          {/* Brand & Mobile Close Button */}
-          <div className="p-5 md:p-6 flex items-center justify-between border-b border-slate-800/60">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/25 shrink-0">
-                <Compass className="w-6 h-6" style={{ color: '#ffffff' }} />
+        {/* Brand & Mobile Close Button */}
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#e2e8f0] px-4 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#2563eb]">
+              <Compass className="h-5 w-5" style={{ color: '#ffffff' }} aria-hidden="true" />
+            </div>
+            <div className="leading-tight">
+              <div className="text-base font-bold tracking-tight text-[#0f172a] dark:text-white">
+                ViewFlow
               </div>
-              <div>
-                <h1 className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:via-indigo-300 dark:to-white bg-clip-text text-transparent">
-                  ViewFlow
-                </h1>
-                <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">Real Estate CRM</p>
+              <div className="text-xs font-medium text-[#64748b] dark:text-[#94a3b8]">
+                Real Estate CRM
               </div>
             </div>
-
-            {/* Close button for mobile screen */}
-            {onCloseMobile && (
-              <button
-                type="button"
-                onClick={onCloseMobile}
-                className="w-10 h-10 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-950 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 md:hidden transition-colors" aria-label="Close navigation menu"
-                title="Close Menu"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            )}
           </div>
 
-        {/* Navigation */}
-        <nav className="p-4 space-y-1.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 py-2">
-            Main Menu
-          </div>
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                aria-current={isActive ? 'page' : undefined}
-                onClick={() => {
-                  setActiveTab(item.id);
-                  if (onCloseMobile) onCloseMobile();
-                }}
-                style={isActive ? { color: '#ffffff', backgroundColor: '#2563eb' } : undefined}
-                className={`w-full flex items-center gap-3 px-3.5 min-h-11 rounded-xl font-semibold text-sm transition-all duration-150 cursor-pointer ${
-                  isActive
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 active-nav-tab'
-                    : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/50'
-                }`}
-              >
-                <Icon 
-                  className="w-4 h-4 shrink-0" 
-                  style={{ color: isActive ? '#ffffff' : undefined }}
-                />
-                <span 
-                  className={isActive ? 'text-white font-bold' : ''}
-                  style={{ color: isActive ? '#ffffff' : undefined }}
-                >
-                  {item.label}
-                </span>
-              </button>
-            );
-          })}
-        </nav>
-      </div>
-
-      {/* Pro Badge, Theme Toggle & User Footer */}
-      <div className="p-4 space-y-3">
-        {/* Full Switch Theme Segment Control */}
-        <div 
-          onClick={toggleTheme}
-          role="switch"
-          aria-checked={theme === 'dark'}
-          className="relative w-full p-1 rounded-2xl bg-slate-900/90 border border-slate-700/60 flex items-center cursor-pointer select-none shadow-inner transition-all hover:border-slate-600/80 theme-switch-container"
-        >
-          {/* Animated Sliding Pill Highlight */}
-          <div
-            className={`absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-xl transition-all duration-300 ease-out shadow-md theme-switch-pill ${
-              theme === 'light'
-                ? 'left-1 bg-white text-slate-900 shadow-slate-900/10'
-                : 'left-[calc(50%+2px)] bg-blue-600 text-white shadow-blue-600/30'
-            }`}
-          />
-
-          {/* Light Mode Segment */}
-          <div
-            className={`relative z-10 flex-1 flex items-center justify-center gap-2 py-2 text-xs font-semibold rounded-xl transition-colors duration-300 ${
-              theme === 'light' ? 'switch-active-light text-slate-900 font-bold' : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Sun className={`w-4 h-4 transition-transform duration-300 ${theme === 'light' ? 'text-amber-500 scale-110 rotate-12' : 'text-slate-400'}`} />
-            <span>Light</span>
-          </div>
-
-          {/* Dark Mode Segment */}
-          <div
-            className={`relative z-10 flex-1 flex items-center justify-center gap-2 py-2 text-xs font-semibold rounded-xl transition-colors duration-300 ${
-              theme === 'dark' ? 'text-white font-bold' : 'switch-inactive-dark text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Moon className={`w-4 h-4 transition-transform duration-300 ${theme === 'dark' ? 'text-white scale-110 -rotate-12' : 'text-slate-400'}`} />
-            <span>Dark</span>
-          </div>
+          {/* Close button for mobile screen */}
+          {onCloseMobile && (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-[#64748b] transition-colors hover:bg-[#f1f5f9] hover:text-[#0f172a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-[#94a3b8] dark:hover:bg-white/5 dark:hover:text-white md:hidden"
+              aria-label="Close navigation menu"
+              title="Close Menu"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
-        <div className="pt-3 border-t border-slate-800/70">
+        {/* Navigation — scrolls on short viewports so the footer stays reachable */}
+        <nav aria-label="Primary" className="flex-1 overflow-y-auto px-4 py-4">
+          {navGroups.map((group, groupIndex) => (
+            <div key={group.label} className={groupIndex > 0 ? 'mt-6' : undefined}>
+              <div className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#64748b] dark:text-[#94a3b8]">
+                {group.label}
+              </div>
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-current={isActive ? 'page' : undefined}
+                      onClick={() => {
+                        setActiveTab(item.id);
+                        if (onCloseMobile) onCloseMobile();
+                      }}
+                      className={`flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 ${
+                        isActive
+                          ? 'bg-[#eff6ff] font-semibold text-[#1d4ed8] dark:bg-blue-500/15 dark:text-[#93c5fd]'
+                          : 'font-medium text-[#475569] hover:bg-[#f1f5f9] hover:text-[#0f172a] dark:text-[#94a3b8] dark:hover:bg-white/5 dark:hover:text-white'
+                      }`}
+                    >
+                      <span className="flex w-5 shrink-0 items-center justify-center" aria-hidden="true">
+                        <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
+                      </span>
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        {/* Trial, user & account footer */}
+        <div className="shrink-0 border-t border-[#e2e8f0] px-4 py-3 dark:border-white/10">
           {user ? (
-            <div className="space-y-2">
-              <div className="flex items-center gap-2.5 px-2">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center font-bold text-xs text-white shadow-sm shrink-0">
+            <div>
+              {/* Quiet trial row */}
+              {isTrial && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('pricing');
+                    if (onCloseMobile) onCloseMobile();
+                  }}
+                  className="mb-2 flex min-h-10 w-full items-center gap-2 rounded-[10px] border border-amber-200 bg-amber-50 px-2.5 text-left transition-colors hover:border-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:border-amber-500/25 dark:bg-amber-500/10 dark:hover:border-amber-500/40"
+                >
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />
+                  <span className="truncate text-xs font-medium text-amber-800 dark:text-amber-300">
+                    {isTrialExpired ? 'Trial expired' : `${trialDaysLeft} days left in trial`}
+                  </span>
+                  <span className="ml-auto shrink-0 text-xs font-semibold text-amber-700 dark:text-amber-400">
+                    Upgrade
+                  </span>
+                </button>
+              )}
+
+              {/* User row with theme toggle */}
+              <div className="flex items-center gap-2.5 py-1">
+                <div
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2563eb] text-xs font-semibold text-white"
+                  aria-hidden="true"
+                >
                   {user.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                 </div>
-                <div className="text-left overflow-hidden flex-1">
+                <div className="min-w-0 flex-1 text-left">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-semibold text-slate-900 dark:text-slate-200 truncate">{user.name}</span>
+                    <span className="truncate text-[13px] font-semibold text-[#0f172a] dark:text-slate-100">
+                      {user.name}
+                    </span>
                     {isTrial ? null : (
-                      <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-md bg-blue-500/20 text-blue-400 border border-blue-500/30 shrink-0">
+                      <span className="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-1.5 py-px text-[10px] font-semibold text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300">
                         {user.subscriptionPlan || 'Growth'}
                       </span>
                     )}
                   </div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{user.agencyName || user.email}</div>
+                  <div className="truncate text-xs text-[#64748b] dark:text-[#94a3b8]">
+                    {user.agencyName || user.email}
+                  </div>
                 </div>
+                {themeButton}
               </div>
 
-              {/* Free Trial Banner / CTA if in trial */}
-              {isTrial && (
-                <div 
-                  onClick={() => setActiveTab('pricing')}
-                  className="mx-1 p-2 rounded-xl bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/30 flex items-center justify-between cursor-pointer hover:border-amber-400/50 transition-all group"
-                >
-                  <div className="flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition-transform" />
-                    <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-300 leading-tight">
-                      {isTrialExpired ? 'Trial Expired' : `${trialDaysLeft} Days Left in Trial`}
-                    </span>
-                  </div>
-                  <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 group-hover:underline">
-                    Upgrade
-                  </span>
-                </div>
-              )}
-
-              <div className="flex items-center gap-2 pt-1 px-1">
+              {/* Account actions — full-width rows, single line */}
+              <div className="mt-1">
                 <button
+                  type="button"
                   onClick={onOpenAuth}
-                  className="flex-1 flex items-center justify-center gap-1.5 min-h-10 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors"
+                  className="flex h-10 w-full items-center gap-2.5 whitespace-nowrap rounded-lg px-2 text-sm font-medium text-[#475569] transition-colors hover:bg-[#f1f5f9] hover:text-[#0f172a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 dark:text-[#94a3b8] dark:hover:bg-white/5 dark:hover:text-white"
                 >
-                  <LogIn className="w-3.5 h-3.5 text-blue-400" />
-                  <span>Switch account</span>
+                  <span className="flex w-5 shrink-0 items-center justify-center" aria-hidden="true">
+                    <LogIn className="h-[18px] w-[18px]" strokeWidth={2} />
+                  </span>
+                  Switch account
                 </button>
                 <button
+                  type="button"
                   onClick={async () => {
                     await logout();
                     window.location.reload();
                   }}
-                  className="flex-1 flex items-center justify-center gap-1.5 min-h-10 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-medium border border-rose-500/20 transition-colors"
+                  className="flex h-10 w-full items-center gap-2.5 whitespace-nowrap rounded-lg px-2 text-sm font-medium text-[#be123c] transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-500 dark:text-[#fb7185] dark:hover:bg-rose-500/10"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Sign Out</span>
+                  <span className="flex w-5 shrink-0 items-center justify-center" aria-hidden="true">
+                    <LogOut className="h-[18px] w-[18px]" strokeWidth={2} />
+                  </span>
+                  Sign Out
                 </button>
               </div>
             </div>
           ) : (
-            <div className="p-1 space-y-2">
-              <div className="text-[11px] text-slate-400 text-center">
-                Operating in Demo Mode
+            <div>
+              <div className="flex items-center py-1">
+                <span className="text-xs font-medium text-[#64748b] dark:text-[#94a3b8]">
+                  Operating in Demo Mode
+                </span>
+                {themeButton}
               </div>
               <button
+                type="button"
                 onClick={onOpenAuth}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-lg shadow-blue-600/30 transition-all cursor-pointer"
+                className="mt-1 flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 text-sm font-semibold text-white transition-colors hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               >
-                <LogIn className="w-4 h-4" />
+                <LogIn className="h-4 w-4" aria-hidden="true" />
                 <span>Agent Sign In / Register</span>
               </button>
             </div>
           )}
         </div>
-      </div>
-    </aside>
+      </aside>
     </>
   );
 };

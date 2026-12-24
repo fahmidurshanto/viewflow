@@ -153,17 +153,17 @@ html.light .viewflow-root,
   }
 
   /* Inactive sidebar buttons styling for light mode */
-  aside nav button:not(.bg-blue-600) {
+  aside nav button:not([aria-current="page"]) {
     color: #475569 !important;
   }
-  aside nav button:not(.bg-blue-600):hover {
+  aside nav button:not([aria-current="page"]):hover {
     color: #0f172a !important;
     background-color: #f1f5f9 !important;
   }
-  aside nav button:not(.bg-blue-600) svg {
+  aside nav button:not([aria-current="page"]) svg {
     color: #64748b !important;
   }
-  aside nav button:not(.bg-blue-600):hover svg {
+  aside nav button:not([aria-current="page"]):hover svg {
     color: #2563eb !important;
   }
 
@@ -469,20 +469,7 @@ aside.glass-panel {
 }
 
 aside nav button {
-  min-height: 2.75rem;
-}
-
-aside nav button.active-nav-tab,
-aside nav button.active-nav-tab:hover {
-  background: linear-gradient(135deg, #2563eb, #4f46e5) !important;
-  color: #fff !important;
-  box-shadow: 0 12px 24px -14px rgba(37, 99, 235, 0.85);
-}
-
-aside nav button.active-nav-tab *,
-aside nav button.active-nav-tab svg {
-  color: #fff !important;
-  stroke: currentColor;
+  min-height: 2.5rem;
 }
 
 .mobile-bottom-nav button[aria-current="page"] {
