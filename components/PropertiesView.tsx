@@ -425,7 +425,7 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
       </div>
 
       {/* Property Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {filtered.map((property) => (
           <div
             key={property._id}
@@ -439,8 +439,8 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
                   alt={property.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
-                <div className="absolute top-3 left-3 flex gap-2">
-                  <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-md backdrop-blur-md force-white ${
+                <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                  <span className={`inline-flex h-9 sm:h-8 items-center px-2 text-[11px] leading-none font-semibold rounded-full shadow-sm backdrop-blur-md force-white ${
                     property.status === 'Available'
                       ? 'bg-emerald-600/95 text-white'
                       : property.status === 'Under Offer'
@@ -449,23 +449,23 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
                   }`}>
                     {property.status}
                   </span>
-                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-600/90 text-white shadow-md backdrop-blur-md force-white">
+                  <span className="inline-flex h-9 sm:h-8 items-center px-2 text-[11px] leading-none font-semibold rounded-full bg-blue-600/90 text-white shadow-sm backdrop-blur-md force-white">
                     {property.type}
                   </span>
                 </div>
 
                 {/* Quick Action Overlay (View, Edit, Delete) */}
-                <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       setViewingDetailsProperty(property);
                     }}
-                    className="h-10 px-2.5 rounded-xl bg-black/65 hover:bg-black/85 text-white backdrop-blur-md transition-colors flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer"
+                    className="h-9 sm:h-8 px-2 rounded-full bg-black/65 hover:bg-black/85 text-white shadow-sm backdrop-blur-md transition-colors flex items-center gap-1 text-[11px] leading-none font-semibold cursor-pointer"
                     aria-label={`View details for ${property.title}`}
                   >
-                    <Eye className="w-4 h-4" />
+                    <Eye className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">View</span>
                   </button>
                   <button
@@ -474,10 +474,10 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
                       e.stopPropagation();
                       handleOpenEdit(property);
                     }}
-                    className="h-10 px-2.5 rounded-xl bg-black/65 hover:bg-black/85 text-white backdrop-blur-md transition-colors flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer"
+                    className="h-9 sm:h-8 px-2 rounded-full bg-black/65 hover:bg-black/85 text-white shadow-sm backdrop-blur-md transition-colors flex items-center gap-1 text-[11px] leading-none font-semibold cursor-pointer"
                     aria-label={`Edit ${property.title}`}
                   >
-                    <Edit2 className="w-4 h-4" />
+                    <Edit2 className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Edit</span>
                   </button>
                   <button
@@ -486,11 +486,11 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
                       e.stopPropagation();
                       setDeletingProperty(property);
                     }}
-                    className="h-10 w-10 ml-2 rounded-xl bg-rose-600/85 hover:bg-rose-600 text-white backdrop-blur-md transition-colors flex items-center justify-center cursor-pointer"
+                    className="h-9 w-9 sm:h-8 sm:w-8 rounded-full bg-rose-600/85 hover:bg-rose-600 text-white shadow-sm backdrop-blur-md transition-colors flex items-center justify-center cursor-pointer"
                     aria-label={`Delete ${property.title}`}
                     title="Delete property"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -543,7 +543,7 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
                 <button
                   type="button"
                   onClick={() => handleCopyBookingLink(property._id)}
-                  className={`flex-1 justify-center flex items-center gap-1.5 min-h-10 px-3 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${
+                  className={`flex-1 justify-center flex items-center gap-1.5 h-9 px-3 rounded-full text-[11px] leading-none font-semibold transition-all cursor-pointer ${
                     copiedId === property._id
                       ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                       : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
@@ -564,7 +564,7 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
                   href={`/book/${property._id}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex-1 justify-center flex items-center gap-1.5 min-h-10 px-3 rounded-xl text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all"
+                  className="flex-1 justify-center flex items-center gap-1.5 h-9 px-3 rounded-full text-[11px] leading-none font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all"
                   aria-label={`Preview public booking page for ${property.title}`}
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
