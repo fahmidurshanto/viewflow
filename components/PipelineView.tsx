@@ -26,6 +26,7 @@ import { toast } from 'sonner';
 import { Lead } from '@/types';
 import { ZipperScrollbar } from './ZipperScrollbar';
 import { exportToCSV, exportToPDFReport } from '@/lib/exportUtils';
+import { useModalFocus } from '@/hooks/useModalFocus';
 
 interface PipelineViewProps {
   leads: Lead[];
@@ -64,7 +65,7 @@ const STAGES = [
   },
   { 
     id: 'Closed', 
-    label: 'Closed Deal 🎉', 
+    label: 'Closed Deal', 
     accent: '#10b981',
     glowColor: 'rgba(16, 185, 129, 0.2)',
     badgeBg: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20' 
@@ -88,23 +89,17 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
     setOptimisticLeads(leads);
   }, [leads]);
 
-  React.useEffect(() => {
-    if (!selectedLead && !showAddLeadModal) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setSelectedLead(null);
-      setShowAddLeadModal(false);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [selectedLead, showAddLeadModal]);
+  const modalRef = useModalFocus(!!selectedLead || showAddLeadModal, () => {
+    setSelectedLead(null);
+    setShowAddLeadModal(false);
+  });
 
   // Form State
   const [newLeadForm, setNewLeadForm] = useState({
     name: '',
     email: '',
     phone: '',
-    budget: 500000,
+    budget: '' as number | '',
     preferredLocation: '',
     notes: '',
     stage: 'Enquiry',
@@ -221,13 +216,13 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
   const handleCreateLead = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await api.createLead(newLeadForm);
+      await api.createLead({ ...newLeadForm, budget: Number(newLeadForm.budget) || 0 });
       setShowAddLeadModal(false);
       setNewLeadForm({
         name: '',
         email: '',
         phone: '',
-        budget: 500000,
+        budget: '' as number | '',
         preferredLocation: '',
         notes: '',
         stage: 'Enquiry',
@@ -342,8 +337,8 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
       </div>
 
       {/* Search Filter Bar */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="relative w-full max-w-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="relative w-full sm:flex-1 sm:max-w-xl">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -353,8 +348,17 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
             className="w-full bg-white dark:bg-slate-900/70 border border-slate-300 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-slate-200 shadow-sm placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
           />
         </div>
-        <div className="text-xs text-slate-500">
-          Showing <span className="font-semibold text-slate-300">{filteredLeads.length}</span> active prospects
+        <div className="text-xs text-slate-500 dark:text-slate-400 shrink-0" aria-live="polite">
+          Showing <span className="font-semibold text-slate-800 dark:text-slate-200">{filteredLeads.length}</span> of {optimisticLeads.length} prospects
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="ml-2 min-h-8 px-2.5 rounded-lg font-semibold text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-500/40 hover:bg-blue-50 dark:hover:bg-blue-500/10 cursor-pointer"
+            >
+              Clear
+            </button>
+          )}
         </div>
       </div>
 
@@ -367,7 +371,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
         ref={boardScrollRef}
         className="w-full overflow-x-auto pb-4 pt-1 scrollbar-none pipeline-container snap-x lg:snap-none"
       >
-        <div className="flex items-start gap-3 sm:gap-4 min-w-max lg:min-w-0 lg:w-full">
+        <div className="flex items-stretch gap-3 sm:gap-4 min-w-max lg:min-w-0 lg:w-full">
         {STAGES.map((col) => {
           const colLeads = filteredLeads.filter((l) => l.stage === col.id);
           const colSaleValue = colLeads
@@ -421,9 +425,9 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
                   </div>
 
                   {/* Column Drop Zone / Cards List */}
-                  <div className="space-y-3 overflow-y-auto pr-1 flex-1 min-h-[180px]">
+                  <div className="space-y-3 overflow-y-auto pr-1 flex-1 min-h-[180px] max-h-[62vh] lg:max-h-[calc(100vh-430px)]">
                     {colLeads.length === 0 ? (
-                      <div className={`h-32 rounded-xl border border-dashed flex flex-col items-center justify-center gap-1.5 text-xs transition-colors ${
+                      <div className={`min-h-32 h-full rounded-xl border border-dashed flex flex-col items-center justify-center gap-1.5 text-xs transition-colors ${
                         isDropTarget 
                           ? 'border-blue-400 bg-blue-500/10 text-blue-300 font-semibold animate-pulse' 
                           : 'border-slate-800/80 text-slate-500'
@@ -440,7 +444,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
                             onDragStart={(e) => handleDragStart(e, lead._id)}
                             onDragEnd={handleDragEnd}
                             onClick={() => handleOpenLead(lead)}
-                            className={`group p-4 rounded-xl bg-slate-900/80 border transition-all duration-200 cursor-grab active:cursor-grabbing space-y-3 relative overflow-hidden select-none ${
+                            className={`group p-3.5 rounded-xl bg-slate-900/80 border transition-all duration-200 cursor-grab active:cursor-grabbing space-y-2.5 relative overflow-hidden select-none ${
                               isBeingDragged
                                 ? 'opacity-40 border-dashed border-blue-400 scale-95 shadow-none'
                                 : 'border-slate-800/90 hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10'
@@ -458,7 +462,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); handleOpenLead(lead); }}
                                 aria-label={`Open ${lead.name} details and interaction history`}
-                                className="font-semibold text-sm text-slate-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-300 group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors line-clamp-1 text-left cursor-pointer underline-offset-2 hover:underline"
+                                className="font-semibold text-sm text-slate-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-300 group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors line-clamp-1 text-left cursor-pointer underline-offset-2 hover:underline flex-1 min-w-0"
                               >
                                 {lead.name}
                               </button>
@@ -486,15 +490,17 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
                             </div>
 
                             {/* Footer: Quick Stage Select & Contact preview */}
-                            <div 
-                              className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs pl-1"
+                            <div
+                              className="pt-2 border-t border-slate-800/80 flex items-center gap-2 text-xs pl-1"
                               onClick={(e) => e.stopPropagation()}
                             >
-                              <span className="text-[10px] text-slate-500">Stage:</span>
+                              <label htmlFor={`stage-${lead._id}`} className="sr-only">Move {lead.name} to stage</label>
                               <select
+                                id={`stage-${lead._id}`}
+                                aria-label={`Move ${lead.name} to another stage`}
                                 value={lead.stage}
                                 onChange={(e) => handleStageMove(lead._id, e.target.value)}
-                                className="bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] rounded-lg px-2 py-1 border border-slate-700 focus:outline-none cursor-pointer"
+                                className="flex-1 min-w-0 h-9 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-[11px] font-medium rounded-lg px-2 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
                               >
                                 {STAGES.map((s) => (
                                   <option key={s.id} value={s.id}>
@@ -520,7 +526,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
       {/* Lead Details & History Drawer */}
       {selectedLead && (
         <div className="fixed inset-0 z-50 flex items-center justify-end bg-slate-950/55 dark:bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 w-full max-w-md h-full p-6 shadow-2xl flex flex-col justify-between overflow-y-auto">
+          <div ref={modalRef} role="dialog" aria-modal="true" aria-label={`Lead details for ${selectedLead.name}`} tabIndex={-1} className="bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 w-full max-w-md h-full p-6 shadow-2xl flex flex-col justify-between overflow-y-auto outline-none">
             <div>
               {/* Drawer Top Header */}
               <div className="flex items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
@@ -656,10 +662,10 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
       {/* Add Lead Modal */}
       {showAddLeadModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 dark:bg-black/75 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4">
+          <div ref={modalRef} role="dialog" aria-modal="true" aria-label="Add new prospect" tabIndex={-1} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4 outline-none">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="font-bold text-lg text-slate-900 dark:text-slate-950 dark:text-white">Add New Prospect</h3>
-              <button type="button" aria-label="Close dialog" onClick={() => setShowAddLeadModal(false)} className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+              <button type="button" aria-label="Close dialog" onClick={() => setShowAddLeadModal(false)} className="w-10 h-10 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -705,8 +711,10 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ leads, onRefresh, ap
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Budget ($)</label>
                   <input
                     type="number"
+                    min={0}
+                    placeholder="e.g. 450000"
                     value={newLeadForm.budget}
-                    onChange={(e) => setNewLeadForm({ ...newLeadForm, budget: Number(e.target.value) })}
+                    onChange={(e) => setNewLeadForm({ ...newLeadForm, budget: e.target.value === '' ? '' : Number(e.target.value) })}
                     className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
                   />
                 </div>

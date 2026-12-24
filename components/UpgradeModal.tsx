@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Sparkles, Lock, ArrowRight, X, Check } from 'lucide-react';
+import { useModalFocus } from '@/hooks/useModalFocus';
 
 interface UpgradeModalProps {
   isOpen: boolean;
@@ -24,12 +25,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
   featureDescription = 'Upgrade your plan to unlock full automation, unlimited properties, and premium capabilities.',
   requiredPlan = 'Growth',
 }) => {
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [isOpen, onClose]);
+  const modalRef = useModalFocus(isOpen, onClose);
 
   const displayTitle = title || featureTitle;
   const displayDescription = description || featureDescription;
@@ -38,7 +34,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-800 p-6 sm:p-8 overflow-hidden">
+      <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="upgrade-modal-title" aria-describedby="upgrade-modal-desc" tabIndex={-1} className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-800 p-6 sm:p-8 overflow-hidden outline-none">
         {/* Glow accent */}
         <div className="absolute top-0 right-0 -mt-12 -mr-12 w-48 h-48 bg-primary-500/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -47,7 +43,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
           type="button"
           aria-label="Close dialog"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+          className="absolute top-3 right-3 w-10 h-10 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition"
         >
           <X className="w-5 h-5" />
         </button>
@@ -63,10 +59,10 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
           Requires {requiredPlan} Plan
         </div>
 
-        <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
+        <h3 id="upgrade-modal-title" className="text-xl font-bold text-slate-900 dark:text-white mb-2">
           {displayTitle}
         </h3>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
+        <p id="upgrade-modal-desc" className="text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
           {displayDescription}
         </p>
 
@@ -96,8 +92,9 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
         {/* Action Buttons */}
         <div className="flex items-center justify-end gap-3">
           <button
+            data-autofocus
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+            className="min-h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
           >
             Maybe Later
           </button>
@@ -106,7 +103,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
               onClose();
               if (onUpgradeClick) onUpgradeClick();
             }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-indigo-600 hover:from-primary-500 hover:to-indigo-500 text-white text-sm font-semibold shadow-md shadow-primary-500/25 hover:shadow-primary-500/35 transition"
+            className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-gradient-to-r from-primary-600 to-indigo-600 hover:from-primary-500 hover:to-indigo-500 text-white text-sm font-semibold shadow-md shadow-primary-500/25 hover:shadow-primary-500/35 transition"
           >
             <span>Upgrade to {requiredPlan}</span>
             <ArrowRight className="w-4 h-4" />

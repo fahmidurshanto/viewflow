@@ -19,17 +19,46 @@ import { usePlanAccess } from '@/hooks/usePlanAccess';
 
 export const PricingView: React.FC = () => {
   const { user, updateUser } = useAuth();
-  const [selectedPlan, setSelectedPlan] = useState<'Starter' | 'Growth' | 'Enterprise'>('Growth');
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
   const [updatingSubscription, setUpdatingSubscription] = useState<boolean>(false);
   const [openingPortal, setOpeningPortal] = useState<boolean>(false);
 
   const { isTrial, trialDaysLeft, isTrialExpired } = usePlanAccess();
+  const currentPlan = (user?.subscriptionPlan || 'Growth') as 'Starter' | 'Growth' | 'Enterprise';
+  const currentCycle = user?.subscriptionBillingCycle || 'monthly';
+  const planRank = { Starter: 0, Growth: 1, Enterprise: 2 } as const;
+  const planPrice = (plan: 'Starter' | 'Growth' | 'Enterprise') =>
+    billingCycle === 'monthly'
+      ? { Starter: 29, Growth: 79, Enterprise: 199 }[plan]
+      : { Starter: 23, Growth: 63, Enterprise: 159 }[plan];
+
+  // One clear state per card: badge says where you are, button says what happens next.
+  const ctaFor = (plan: 'Starter' | 'Growth' | 'Enterprise') => {
+    if (isTrial) {
+      return {
+        label: `Start ${plan} — $${planPrice(plan)}/mo`,
+        disabled: updatingSubscription,
+        badge: plan === currentPlan ? 'Trial plan' : null,
+      };
+    }
+    if (plan === currentPlan && billingCycle === currentCycle) {
+      return { label: `Current plan · ${currentCycle === 'monthly' ? 'Monthly' : 'Annual'}`, disabled: true, badge: 'Current plan' };
+    }
+    if (plan === currentPlan) {
+      return {
+        label: billingCycle === 'yearly' ? 'Switch to annual billing' : 'Switch to monthly billing',
+        disabled: updatingSubscription,
+        badge: 'Current plan',
+      };
+    }
+    return {
+      label: planRank[plan] > planRank[currentPlan] ? `Upgrade to ${plan}` : `Downgrade to ${plan}`,
+      disabled: updatingSubscription,
+      badge: null,
+    };
+  };
 
   useEffect(() => {
-    if (user?.subscriptionPlan) {
-      setSelectedPlan(user.subscriptionPlan as any);
-    }
     if (user?.subscriptionBillingCycle) {
       setBillingCycle(user.subscriptionBillingCycle as any);
     }
@@ -49,7 +78,6 @@ export const PricingView: React.FC = () => {
         // Immediately verify session with Stripe backend
         api.verifyCheckoutSession(sessionId).then((res) => {
           if (res && res.success && res.plan) {
-            setSelectedPlan(res.plan);
             if (res.billingCycle) setBillingCycle(res.billingCycle);
             if (updateUser) {
               updateUser({
@@ -125,7 +153,7 @@ export const PricingView: React.FC = () => {
           <button
             type="button"
             onClick={() => handleToggleCycle('monthly')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
+            className={`min-h-10 px-4 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
               billingCycle === 'monthly'
                 ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
                 : 'text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
@@ -136,7 +164,7 @@ export const PricingView: React.FC = () => {
           <button
             type="button"
             onClick={() => handleToggleCycle('yearly')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all flex items-center gap-1.5 ${
+            className={`min-h-10 px-4 rounded-xl text-xs font-semibold cursor-pointer transition-all flex items-center gap-1.5 ${
               billingCycle === 'yearly'
                 ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
                 : 'text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
@@ -165,7 +193,7 @@ export const PricingView: React.FC = () => {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold text-slate-950 dark:text-white">
-                {isTrial ? `30-Day Free Trial (${selectedPlan} Tier)` : `Current Active Tier: ${selectedPlan}`}
+                {isTrial ? `30-Day Free Trial (${currentPlan} Tier)` : `Current Active Tier: ${currentPlan}`}
               </span>
               {isTrial ? (
                 isTrialExpired ? (
@@ -181,26 +209,30 @@ export const PricingView: React.FC = () => {
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
               {isTrial
-                ? 'Full access to all automation features. Select any tier below to lock in uninterrupted service.'
+                ? 'You are on a free trial — no card charged yet. Start any tier below to keep service uninterrupted after the trial.'
                 : `Billed ${billingCycle} • Renews automatically on the 1st of every cycle`}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          {user?.stripeCustomerId && (
+          {user?.stripeCustomerId ? (
             <button
               type="button"
               onClick={handleOpenBillingPortal}
               disabled={openingPortal}
-              className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 flex items-center gap-1.5 transition-all cursor-pointer"
+              className="min-h-10 px-3.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
             >
-              <Receipt className="w-3.5 h-3.5 text-blue-400" />
-              <span>{openingPortal ? 'Opening Portal...' : 'Manage Invoices & Cards'}</span>
+              <Receipt className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+              <span>{openingPortal ? 'Opening billing portal…' : 'Manage billing, invoices & cards'}</span>
             </button>
+          ) : (
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 max-w-55 text-right">
+              Invoices, cards and cancellation appear here after your first payment.
+            </span>
           )}
           <div className="text-xs text-slate-400 flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Stripe PCI-DSS</span>
+            <span>Payments by Stripe</span>
           </div>
         </div>
       </div>
@@ -209,15 +241,15 @@ export const PricingView: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
         {/* 1. Starter Tier */}
         <div className={`p-6 rounded-2xl border transition-all relative flex flex-col justify-between ${
-          selectedPlan === 'Starter'
+          currentPlan === 'Starter'
             ? 'bg-blue-600/10 border-blue-500 shadow-xl shadow-blue-500/10'
             : 'glass-panel hover:border-slate-700'
         }`}>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Starter</span>
-              {selectedPlan === 'Starter' && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500 text-white">Current Plan</span>
+              {ctaFor('Starter').badge && (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500 text-white">{ctaFor('Starter').badge}</span>
               )}
             </div>
             <div>
@@ -246,21 +278,21 @@ export const PricingView: React.FC = () => {
 
           <button
             type="button"
-            disabled={selectedPlan === 'Starter' || updatingSubscription}
+            disabled={ctaFor('Starter').disabled}
             onClick={() => handleUpdatePlan('Starter')}
-            className={`w-full mt-6 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-              selectedPlan === 'Starter'
-                ? 'bg-slate-800 text-slate-400 cursor-default border border-slate-700'
-                : 'bg-slate-800 hover:bg-slate-700 text-white hover:border-blue-500 border border-slate-700'
+            className={`w-full mt-6 min-h-11 rounded-xl text-xs font-semibold transition-all ${
+              ctaFor('Starter').disabled && !updatingSubscription
+                ? 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-default border border-slate-300 dark:border-slate-700'
+                : 'bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 hover:border-blue-500 cursor-pointer'
             }`}
           >
-            {selectedPlan === 'Starter' ? 'Current Active Plan' : 'Select Starter Plan'}
+            {updatingSubscription ? 'Opening checkout…' : ctaFor('Starter').label}
           </button>
         </div>
 
         {/* 2. Growth Tier (Most Popular) */}
         <div className={`p-6 rounded-2xl border-2 transition-all relative flex flex-col justify-between ${
-          selectedPlan === 'Growth'
+          currentPlan === 'Growth'
             ? 'bg-gradient-to-b from-blue-50 via-indigo-50 to-white dark:from-blue-600/20 dark:via-indigo-600/10 dark:to-slate-900/80 border-blue-500 shadow-2xl shadow-blue-500/20 md:-translate-y-1'
             : 'border-blue-300 bg-white shadow-xl shadow-blue-950/5 hover:border-blue-500 dark:border-blue-500/60 dark:bg-slate-900/60'
         }`}>
@@ -273,8 +305,8 @@ export const PricingView: React.FC = () => {
               <span className="text-xs font-bold uppercase tracking-wider text-blue-400 flex items-center gap-1">
                 <Zap className="w-3.5 h-3.5" /> Growth Agency
               </span>
-              {selectedPlan === 'Growth' && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-600 text-white">Current Plan</span>
+              {ctaFor('Growth').badge && (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-600 text-white">{ctaFor('Growth').badge}</span>
               )}
             </div>
             <div>
@@ -304,29 +336,29 @@ export const PricingView: React.FC = () => {
 
           <button
             type="button"
-            disabled={selectedPlan === 'Growth' || updatingSubscription}
+            disabled={ctaFor('Growth').disabled}
             onClick={() => handleUpdatePlan('Growth')}
-            className={`w-full mt-6 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-              selectedPlan === 'Growth'
-                ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 cursor-default'
-                : 'bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-600/20 active:scale-95'
+            className={`w-full mt-6 min-h-11 rounded-xl text-xs font-semibold transition-all ${
+              ctaFor('Growth').disabled && !updatingSubscription
+                ? 'bg-blue-100 dark:bg-blue-600/30 text-blue-800 dark:text-blue-200 cursor-default border border-blue-300 dark:border-blue-500/40'
+                : 'bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-600/25 active:scale-[0.98] cursor-pointer'
             }`}
           >
-            {selectedPlan === 'Growth' ? 'Current Active Plan' : 'Upgrade to Growth'}
+            {updatingSubscription ? 'Opening checkout…' : ctaFor('Growth').label}
           </button>
         </div>
 
         {/* 3. Enterprise Tier */}
         <div className={`p-6 rounded-2xl border transition-all relative flex flex-col justify-between ${
-          selectedPlan === 'Enterprise'
+          currentPlan === 'Enterprise'
             ? 'bg-purple-600/10 border-purple-500 shadow-xl shadow-purple-500/10'
             : 'glass-panel hover:border-slate-700'
         }`}>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-purple-400">Enterprise</span>
-              {selectedPlan === 'Enterprise' && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500 text-white">Current Plan</span>
+              {ctaFor('Enterprise').badge && (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500 text-white">{ctaFor('Enterprise').badge}</span>
               )}
             </div>
             <div>
@@ -355,15 +387,15 @@ export const PricingView: React.FC = () => {
 
           <button
             type="button"
-            disabled={selectedPlan === 'Enterprise' || updatingSubscription}
+            disabled={ctaFor('Enterprise').disabled}
             onClick={() => handleUpdatePlan('Enterprise')}
-            className={`w-full mt-6 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-              selectedPlan === 'Enterprise'
-                ? 'bg-slate-800 text-slate-400 cursor-default border border-slate-700'
-                : 'bg-slate-800 hover:bg-slate-700 text-white hover:border-purple-500 border border-slate-700'
+            className={`w-full mt-6 min-h-11 rounded-xl text-xs font-semibold transition-all ${
+              ctaFor('Enterprise').disabled && !updatingSubscription
+                ? 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-default border border-slate-300 dark:border-slate-700'
+                : 'bg-white dark:bg-slate-800 hover:bg-purple-50 dark:hover:bg-slate-700 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 hover:border-purple-500 cursor-pointer'
             }`}
           >
-            {selectedPlan === 'Enterprise' ? 'Current Active Plan' : 'Select Enterprise Plan'}
+            {updatingSubscription ? 'Opening checkout…' : ctaFor('Enterprise').label}
           </button>
         </div>
       </div>
@@ -377,11 +409,11 @@ export const PricingView: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-400 leading-relaxed">
           <div>
             <div className="font-semibold text-slate-200 mb-1">Can I change plans at any time?</div>
-            Yes! When you upgrade or switch billing cycles, your changes take effect immediately and remaining credit is prorated.
+            Yes. Choose a tier above to change plans through Stripe checkout. After your first payment, the billing portal (top of this page) handles cards, invoices and cancellation.
           </div>
           <div>
             <div className="font-semibold text-slate-200 mb-1">What payment methods are supported?</div>
-            All major credit cards (Visa, MasterCard, American Express) are supported with automated invoicing.
+            Major credit cards (Visa, MasterCard, American Express) are accepted through Stripe checkout. Invoices are available in the billing portal after subscribing.
           </div>
         </div>
       </div>

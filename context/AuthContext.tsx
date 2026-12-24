@@ -58,7 +58,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             subscriptionBillingCycle: res.user.subscriptionBillingCycle || 'monthly',
             subscriptionStatus: res.user.subscriptionStatus || 'trial',
             trialStartedAt: res.user.trialStartedAt,
-            trialEndsAt: res.user.trialEndsAt
+            trialEndsAt: res.user.trialEndsAt,
+            stripeCustomerId: res.user.stripeCustomerId,
+            stripeSubscriptionId: res.user.stripeSubscriptionId
           });
           return;
         }

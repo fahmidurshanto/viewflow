@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { X, Lock, Mail, User, Building, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
+import { useModalFocus } from '@/hooks/useModalFocus';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -29,6 +30,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     password: '',
     agencyName: ''
   });
+
+  const modalRef = useModalFocus(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -77,7 +80,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/55 dark:bg-black/75 backdrop-blur-md animate-in fade-in duration-150">
-      <div role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-[1.75rem] p-5 sm:p-7 shadow-2xl shadow-slate-950/20 space-y-4 sm:space-y-5 relative max-h-[92vh] overflow-y-auto">
+      <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" tabIndex={-1} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-[1.75rem] p-5 sm:p-7 shadow-2xl shadow-slate-950/20 space-y-4 sm:space-y-5 relative max-h-[92vh] overflow-y-auto outline-none">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-3">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-600/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
@@ -94,7 +97,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Close sign in dialog"
+            className="w-10 h-10 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" aria-label="Close sign in dialog"
           >
             <X className="w-5 h-5" />
           </button>
@@ -115,8 +118,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <div className="relative">
                   <User className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   <input
+                    data-autofocus
                     type="text"
                     required
+                    autoComplete="name"
                     placeholder="e.g. Marcus Vance"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -146,8 +151,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="relative">
               <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
               <input
+                data-autofocus
                 type="email"
                 required
+                autoComplete="email"
                 placeholder="agent@realty.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -163,6 +170,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <input
                 type="password"
                 required
+                autoComplete={isRegister ? 'new-password' : 'current-password'}
                 placeholder="••••••••"
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}

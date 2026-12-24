@@ -48,7 +48,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'calendar', label: 'Viewing Calendar', icon: CalendarDays },
     { id: 'tasks', label: 'Tasks & Follow-ups', icon: CheckSquare2 },
     { id: 'pricing', label: 'Plans & Billing', icon: CreditCard },
-    { id: 'settings', label: 'Settings & Integrations', icon: Settings },
+    { id: 'settings', label: 'Settings', icon: Settings },
     { id: 'docs', label: 'Docs', icon: BookOpen },
   ];
 
@@ -88,7 +88,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 type="button"
                 onClick={onCloseMobile}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-950 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 md:hidden transition-colors" aria-label="Close navigation menu"
+                className="w-10 h-10 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-950 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 md:hidden transition-colors" aria-label="Close navigation menu"
                 title="Close Menu"
               >
                 <X className="w-5 h-5" />
@@ -113,7 +113,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   if (onCloseMobile) onCloseMobile();
                 }}
                 style={isActive ? { color: '#ffffff', backgroundColor: '#2563eb' } : undefined}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all duration-150 cursor-pointer ${
+                className={`w-full flex items-center gap-3 px-3.5 min-h-11 rounded-xl font-semibold text-sm transition-all duration-150 cursor-pointer ${
                   isActive
                     ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 active-nav-tab'
                     : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/50'
@@ -202,7 +202,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 >
                   <div className="flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition-transform" />
-                    <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                    <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-300 leading-tight">
                       {isTrialExpired ? 'Trial Expired' : `${trialDaysLeft} Days Left in Trial`}
                     </span>
                   </div>
@@ -215,7 +215,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="flex items-center gap-2 pt-1 px-1">
                 <button
                   onClick={onOpenAuth}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors"
+                  className="flex-1 flex items-center justify-center gap-1.5 min-h-10 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors"
                 >
                   <LogIn className="w-3.5 h-3.5 text-blue-400" />
                   <span>Switch account</span>
@@ -225,7 +225,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     await logout();
                     window.location.reload();
                   }}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-medium border border-rose-500/20 transition-colors"
+                  className="flex-1 flex items-center justify-center gap-1.5 min-h-10 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-medium border border-rose-500/20 transition-colors"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Sign Out</span>

@@ -258,9 +258,31 @@ If you need to reschedule or have any questions ahead of time, please reply dire
   return (
     <div className="space-y-6 max-w-4xl">
 
-      <form onSubmit={handleSave} className="space-y-6">
+      <form onSubmit={handleSave} className="space-y-6 pb-24">
+        {/* Section navigation */}
+        <nav aria-label="Settings sections" className="fixed top-16 md:top-4 left-3 right-3 md:left-72 md:right-8 z-30 px-2 py-2 bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-lg backdrop-blur-md rounded-2xl max-w-4xl">
+          <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+            {[
+              { id: 'settings-branding', label: 'Branding' },
+              { id: 'settings-notifications', label: 'Notifications' },
+              { id: 'settings-templates', label: 'Templates' },
+              { id: 'settings-test', label: 'Test delivery' },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                className="min-h-10 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:border-blue-500 hover:text-blue-700 dark:hover:text-blue-300 transition-colors cursor-pointer"
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </nav>
+        <div aria-hidden="true" className="h-14" />
+
         {/* 1. Agency & Agent Branding */}
-        <div className="glass-panel p-4 sm:p-6 rounded-2xl space-y-4">
+        <section id="settings-branding" className="glass-panel p-4 sm:p-6 rounded-2xl space-y-4 scroll-mt-36 md:scroll-mt-24">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-800">
             <Building className="w-5 h-5 text-blue-400" />
             <h3 className="font-bold text-base text-slate-950 dark:text-white">Agency & Agent Branding</h3>
@@ -310,20 +332,20 @@ If you need to reschedule or have any questions ahead of time, please reply dire
               className="w-full bg-slate-800/80 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
             />
           </div>
-        </div>
+        </section>
 
         {/* 2. Automated Messaging Preferences (Simple Friendly Toggles) */}
-        <div className="glass-panel p-6 rounded-2xl space-y-4">
+        <section id="settings-notifications" className="glass-panel p-4 sm:p-6 rounded-2xl space-y-4 scroll-mt-36 md:scroll-mt-24">
           <div className="flex items-center justify-between pb-3 border-b border-slate-800">
             <div className="flex items-center gap-2.5">
               <BellRing className="w-5 h-5 text-indigo-400" />
               <div>
                 <h3 className="font-bold text-base text-slate-950 dark:text-white">Client Notification Rules</h3>
-                <p className="text-xs text-slate-400">Automated free emails & WhatsApp alerts delivered seamlessly</p>
+                <p className="text-xs text-slate-400">Choose which automated client messages are sent, and when.</p>
               </div>
             </div>
-            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
-              <Sparkles className="w-3 h-3" /> 100% Free Notification Engine
+            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30 flex items-center gap-1.5 shrink-0">
+              <Sparkles className="w-3 h-3" /> Email & WhatsApp
             </span>
           </div>
 
@@ -343,7 +365,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
                 type="checkbox"
                 checked={config.enableEmailConfirmation}
                 onChange={(e) => setConfig({ ...config, enableEmailConfirmation: e.target.checked })}
-                className="w-5 h-5 rounded text-blue-600 focus:ring-0 bg-slate-800 border-slate-700 cursor-pointer"
+                className="appearance-none relative w-11 h-6 shrink-0 rounded-full bg-slate-300 dark:bg-slate-700 cursor-pointer transition-colors checked:bg-blue-600 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition-transform checked:after:translate-x-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               />
             </label>
 
@@ -362,7 +384,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
                 type="checkbox"
                 checked={config.enableEmailReminder}
                 onChange={(e) => setConfig({ ...config, enableEmailReminder: e.target.checked })}
-                className="w-5 h-5 rounded text-blue-600 focus:ring-0 bg-slate-800 border-slate-700 cursor-pointer"
+                className="appearance-none relative w-11 h-6 shrink-0 rounded-full bg-slate-300 dark:bg-slate-700 cursor-pointer transition-colors checked:bg-blue-600 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition-transform checked:after:translate-x-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               />
             </label>
 
@@ -381,7 +403,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
                 type="checkbox"
                 checked={config.enableWhatsAppReminder}
                 onChange={(e) => setConfig({ ...config, enableWhatsAppReminder: e.target.checked })}
-                className="w-5 h-5 rounded text-emerald-600 focus:ring-0 bg-slate-800 border-slate-700 cursor-pointer"
+                className="appearance-none relative w-11 h-6 shrink-0 rounded-full bg-slate-300 dark:bg-slate-700 cursor-pointer transition-colors checked:bg-emerald-600 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition-transform checked:after:translate-x-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               />
             </label>
 
@@ -399,7 +421,7 @@ If you need to reschedule or have any questions ahead of time, please reply dire
                 type="checkbox"
                 checked={config.autoPromoteLeadOnBooking}
                 onChange={(e) => setConfig({ ...config, autoPromoteLeadOnBooking: e.target.checked })}
-                className="w-5 h-5 rounded text-blue-600 focus:ring-0 bg-slate-800 border-slate-700 cursor-pointer"
+                className="appearance-none relative w-11 h-6 shrink-0 rounded-full bg-slate-300 dark:bg-slate-700 cursor-pointer transition-colors checked:bg-blue-600 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition-transform checked:after:translate-x-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               />
             </label>
           </div>
@@ -411,18 +433,18 @@ If you need to reschedule or have any questions ahead of time, please reply dire
             <select
               value={config.reminderHoursBefore}
               onChange={(e) => setConfig({ ...config, reminderHoursBefore: Number(e.target.value) })}
-              className="w-full sm:w-72 bg-slate-800/80 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+              className="w-full sm:w-96 max-w-full bg-slate-800/80 border border-slate-700 rounded-xl px-3.5 py-2.5 min-h-11 text-sm text-white focus:outline-none focus:border-blue-500"
             >
               <option value={1}>1 hour before viewing</option>
-              <option value={2}>2 hours before viewing (Recommended)</option>
+              <option value={2}>2 hours before (recommended)</option>
               <option value={4}>4 hours before viewing</option>
               <option value={24}>24 hours before viewing</option>
             </select>
           </div>
-        </div>
+        </section>
 
         {/* 3. Custom Reminder Templates (Email & WhatsApp with Placeholders) */}
-        <div className="glass-panel p-6 rounded-2xl space-y-5">
+        <section id="settings-templates" className="glass-panel p-4 sm:p-6 rounded-2xl space-y-5 scroll-mt-36 md:scroll-mt-24">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
             <div className="flex items-center gap-2.5">
               <Sparkles className="w-5 h-5 text-amber-400" />
@@ -643,10 +665,10 @@ If you need to reschedule or have any questions ahead of time, please reply dire
               </div>
             </div>
           )}
-        </div>
+        </section>
 
-        {/* 3. Notification Test Center (No API keys required) */}
-        <div className="glass-panel p-6 rounded-2xl space-y-4">
+        {/* 4. Notification Test Center */}
+        <section id="settings-test" className="glass-panel p-4 sm:p-6 rounded-2xl space-y-4 scroll-mt-36 md:scroll-mt-24">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-800">
             <Send className="w-5 h-5 text-emerald-400" />
             <h3 className="font-bold text-base text-slate-950 dark:text-white">Preview & Test Channel Delivery</h3>
@@ -720,10 +742,10 @@ _Booked via ${config.agencyName || 'ViewFlow Premier Real Estate'}_`
               </a>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Save button & feedback */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+        {/* Sticky save bar */}
+        <div className="fixed bottom-20 md:bottom-4 left-3 right-3 md:left-72 md:right-8 z-30 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-xl backdrop-blur-md">
           {saved ? (
             <div className="flex items-center gap-2 text-emerald-400 text-sm font-semibold animate-in fade-in">
               <CheckCircle className="w-4 h-4" />
@@ -732,14 +754,14 @@ _Booked via ${config.agencyName || 'ViewFlow Premier Real Estate'}_`
           ) : (
             <span className="text-xs text-slate-500 flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              100% Free Notification Engine active.
+              Changes take effect after you save.
             </span>
           )}
 
           <button
             type="submit"
             disabled={saving}
-            className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+            className="w-full sm:w-auto min-h-11 px-6 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
           >
             {saving ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

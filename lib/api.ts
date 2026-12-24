@@ -253,6 +253,11 @@ export const api = {
       body: JSON.stringify(data)
     });
   },
+  deleteTask: async (id: string) => {
+    return request(`/tasks/${id}`, {
+      method: 'DELETE'
+    });
+  },
 
   // Settings & Integrations
   getSettings: async () => {

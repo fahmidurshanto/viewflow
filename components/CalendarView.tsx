@@ -16,13 +16,18 @@ import {
   Mail,
   FileSpreadsheet,
   Printer,
-  Lock
+  Lock,
+  ChevronLeft,
+  ChevronRight,
+  List,
+  LayoutGrid
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Viewing, Property, Lead } from '@/types';
 import { exportToCSV, exportToPDFReport } from '@/lib/exportUtils';
 import { usePlanAccess } from '@/hooks/usePlanAccess';
 import { UpgradeModal } from '@/components/UpgradeModal';
+import { useModalFocus } from '@/hooks/useModalFocus';
 
 interface CalendarViewProps {
   viewings: Viewing[];
@@ -57,16 +62,16 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
   // Post-Viewing Feedback State
   const [feedbackViewing, setFeedbackViewing] = useState<Viewing | null>(null);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setShowBookModal(false);
-      setFeedbackViewing(null);
-      setUpgradeModalOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, []);
+  const [viewMode, setViewMode] = useState<'list' | 'month'>('list');
+  const [monthCursor, setMonthCursor] = useState<Date>(() => {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  });
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const modalRef = useModalFocus(showBookModal || !!feedbackViewing, () => {
+    setShowBookModal(false);
+    setFeedbackViewing(null);
+  });
 
   const [feedbackRating, setFeedbackRating] = useState<number>(5);
   const [feedbackComments, setFeedbackComments] = useState<string>('');
@@ -230,10 +235,51 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     exportToPDFReport('Viewing Appointments Schedule', 'ViewFlow Real Estate', viewingExportColumns, viewings);
   };
 
+  const dayKey = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const listViewings = selectedDay
+    ? viewings.filter((v) => dayKey(new Date(v.scheduledDate)) === selectedDay)
+    : viewings;
+  const monthCells = (() => {
+    const first = new Date(monthCursor.getFullYear(), monthCursor.getMonth(), 1);
+    const start = new Date(first);
+    start.setDate(first.getDate() - first.getDay());
+    return Array.from({ length: 42 }, (_, i) => {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      return d;
+    });
+  })();
+  const moveMonth = (delta: number) =>
+    setMonthCursor((prev) => new Date(prev.getFullYear(), prev.getMonth() + delta, 1));
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex bg-slate-100 dark:bg-slate-800/60 p-1 rounded-xl border border-slate-200 dark:border-slate-700 self-start" role="group" aria-label="Calendar view mode">
+          {([
+            { id: 'list' as const, label: 'List', icon: List },
+            { id: 'month' as const, label: 'Month', icon: LayoutGrid },
+          ]).map((item) => {
+            const Icon = item.icon;
+            const active = viewMode === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setViewMode(item.id)}
+                className={`min-h-10 px-3.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all ${
+                  active ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Export CSV */}
           <button
@@ -282,23 +328,115 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left: Scheduled Appointments */}
         <div className="lg:col-span-2 glass-panel p-6 rounded-2xl space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
             <h3 className="font-bold text-lg text-slate-950 dark:text-white flex items-center gap-2">
-              <CalendarIcon className="w-5 h-5 text-blue-400" />
-              Scheduled Viewings
+              <CalendarIcon className="w-5 h-5 text-blue-500 dark:text-blue-400" />
+              {viewMode === 'month'
+                ? monthCursor.toLocaleDateString([], { month: 'long', year: 'numeric' })
+                : selectedDay
+                  ? `Viewings on ${new Date(`${selectedDay}T12:00:00`).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}`
+                  : 'Scheduled Viewings'}
             </h3>
-            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-              {viewings.length} Total Appointments · times in {Intl.DateTimeFormat().resolvedOptions().timeZone}
-            </span>
-          </div>
-
-          <div className="space-y-3.5">
-            {viewings.length === 0 ? (
-              <div className="p-8 text-center text-slate-500 text-sm">
-                No viewings currently scheduled. Click "Schedule Viewing" to book one!
+            {viewMode === 'month' ? (
+              <div className="flex items-center gap-1.5">
+                <button type="button" onClick={() => moveMonth(-1)} aria-label="Previous month" className="w-10 h-10 rounded-xl flex items-center justify-center border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer">
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button type="button" onClick={() => { const d = new Date(); setMonthCursor(new Date(d.getFullYear(), d.getMonth(), 1)); }} className="min-h-10 px-3 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-500 cursor-pointer">
+                  Today
+                </button>
+                <button type="button" onClick={() => moveMonth(1)} aria-label="Next month" className="w-10 h-10 rounded-xl flex items-center justify-center border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer">
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
             ) : (
-              [...viewings]
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                {listViewings.length} appointment{listViewings.length === 1 ? '' : 's'} · times in {Intl.DateTimeFormat().resolvedOptions().timeZone}
+              </span>
+            )}
+          </div>
+
+          {viewMode === 'list' && selectedDay && (
+            <button
+              type="button"
+              onClick={() => setSelectedDay(null)}
+              className="min-h-9 px-3 rounded-xl text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-500/40 hover:bg-blue-50 dark:hover:bg-blue-500/10 cursor-pointer self-start"
+            >
+              ← Show all viewings
+            </button>
+          )}
+
+          {viewMode === 'month' ? (
+            <div>
+              <div className="grid grid-cols-7 gap-1 mb-1" aria-hidden="true">
+                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
+                  <div key={d} className="text-center text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 py-1">{d}</div>
+                ))}
+              </div>
+              <div className="grid grid-cols-7 gap-1">
+                {monthCells.map((day) => {
+                  const key = dayKey(day);
+                  const dayViewings = viewings
+                    .filter((v) => dayKey(new Date(v.scheduledDate)) === key)
+                    .sort((a, b) => new Date(a.scheduledDate).getTime() - new Date(b.scheduledDate).getTime());
+                  const inMonth = day.getMonth() === monthCursor.getMonth();
+                  const isToday = key === dayKey(new Date());
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => { setSelectedDay(key); setViewMode('list'); }}
+                      aria-label={`${day.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}: ${dayViewings.length} viewing${dayViewings.length === 1 ? '' : 's'}`}
+                      className={`min-h-20 sm:min-h-24 rounded-xl border p-1.5 text-left align-top transition-colors cursor-pointer ${
+                        isToday
+                          ? 'border-blue-500 ring-1 ring-blue-500/50 bg-blue-50/70 dark:bg-blue-500/10'
+                          : 'border-slate-200 dark:border-slate-800 hover:border-blue-400 bg-white dark:bg-slate-900/40'
+                      } ${inMonth ? '' : 'opacity-45'}`}
+                    >
+                      <span className={`text-xs font-bold ${isToday ? 'text-blue-700 dark:text-blue-300' : 'text-slate-700 dark:text-slate-200'}`}>
+                        {day.getDate()}
+                      </span>
+                      <span className="mt-1 space-y-1 block">
+                        {dayViewings.slice(0, 2).map((v) => (
+                          <span
+                            key={v._id}
+                            title={`${new Date(v.scheduledDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${v.property?.title || 'Property tour'} · ${v.status}`}
+                            className={`block truncate rounded-md px-1.5 py-0.5 text-[10px] font-semibold text-center sm:text-left ${
+                              v.status === 'Completed'
+                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
+                                : v.status === 'Cancelled' || v.status === 'No-Show'
+                                  ? 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300'
+                                  : new Date(v.scheduledDate) < new Date()
+                                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
+                                    : 'bg-blue-100 text-blue-800 dark:bg-blue-500/15 dark:text-blue-300'
+                            }`}
+                          >
+                            <span className="sm:hidden" aria-hidden="true">●</span>
+                            <span className="hidden sm:inline">{new Date(v.scheduledDate).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} {v.property?.title || 'Tour'}</span>
+                          </span>
+                        ))}
+                        {dayViewings.length > 2 && (
+                          <span className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 px-1">
+                            +{dayViewings.length - 2} more
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-3">
+                Tap a day to see its viewings in the list. Times in {Intl.DateTimeFormat().resolvedOptions().timeZone}.
+              </p>
+            </div>
+          ) : (
+          <div className="space-y-3.5">
+            {listViewings.length === 0 ? (
+              <div className="p-8 text-center text-slate-500 text-sm">
+                {selectedDay ? 'No viewings on this day.' : 'No viewings currently scheduled. Click “Schedule Viewing” to book one!'}
+              </div>
+            ) : (
+              [...listViewings]
                 .sort((a, b) => {
                   const aPast = a.status === 'Scheduled' && new Date(a.scheduledDate) < new Date();
                   const bPast = b.status === 'Scheduled' && new Date(b.scheduledDate) < new Date();
@@ -409,7 +547,7 @@ Please let me know if you need any directions, need to reschedule, or have quest
 Best regards,
 Your Real Estate Agent`
                           )}`}
-                          className="px-2.5 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-600 text-indigo-800 dark:bg-indigo-600/15 dark:text-indigo-300 hover:text-white dark:hover:text-white border border-indigo-300 dark:border-indigo-500/30 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                          className="min-h-10 px-3 rounded-lg bg-indigo-100 hover:bg-indigo-600 text-indigo-800 dark:bg-indigo-600/15 dark:text-indigo-300 hover:text-white dark:hover:text-white border border-indigo-300 dark:border-indigo-500/30 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
                           title={`Send pre-filled email to ${v.lead.email}`}
                         >
                           <Mail className="w-3.5 h-3.5" />
@@ -428,7 +566,7 @@ Please let me know if you need any directions or have questions prior to our vis
                           )}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-600 text-emerald-800 dark:bg-emerald-600/15 dark:text-emerald-300 hover:text-white dark:hover:text-white border border-emerald-300 dark:border-emerald-500/30 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                          className="min-h-10 px-3 rounded-lg bg-emerald-100 hover:bg-emerald-600 text-emerald-800 dark:bg-emerald-600/15 dark:text-emerald-300 hover:text-white dark:hover:text-white border border-emerald-300 dark:border-emerald-500/30 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
                           title="Message customer directly on WhatsApp"
                         >
                           <MessageCircle className="w-3.5 h-3.5" />
@@ -452,14 +590,14 @@ Please let me know if you need any directions or have questions prior to our vis
                         <>
                           <button
                             onClick={() => handleOpenFeedback(v)}
-                            className="px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-600 text-emerald-800 dark:bg-emerald-600/20 dark:text-emerald-300 hover:text-white dark:hover:text-white border border-emerald-300 dark:border-emerald-500/30 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer shadow-sm"
+                            className="min-h-10 px-3 rounded-lg bg-emerald-100 hover:bg-emerald-600 text-emerald-800 dark:bg-emerald-600/20 dark:text-emerald-300 hover:text-white dark:hover:text-white border border-emerald-300 dark:border-emerald-500/30 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer shadow-sm"
                           >
                             <Check className="w-3.5 h-3.5" />
                             Mark Done
                           </button>
                           <button
                             onClick={() => handleStatusChange(v._id, isPast ? 'No-Show' : 'Cancelled')}
-                            className="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-800 dark:bg-rose-600/20 dark:text-rose-300 hover:text-white dark:hover:text-white border border-rose-300 dark:border-rose-500/30 text-xs font-semibold transition-all cursor-pointer"
+                            className="min-h-10 px-3 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-800 dark:bg-rose-600/20 dark:text-rose-300 hover:text-white dark:hover:text-white border border-rose-300 dark:border-rose-500/30 text-xs font-semibold transition-all cursor-pointer"
                           >
                             {isPast ? 'No-show' : 'Cancel'}
                           </button>
@@ -468,7 +606,7 @@ Please let me know if you need any directions or have questions prior to our vis
                       {v.status === 'Completed' && !v.feedback?.rating && (
                         <button
                           onClick={() => handleOpenFeedback(v)}
-                          className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer"
+                          className="min-h-10 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer"
                         >
                           <Star className="w-3.5 h-3.5 text-amber-400" />
                           Add Feedback
@@ -481,51 +619,52 @@ Please let me know if you need any directions or have questions prior to our vis
               })
             )}
           </div>
+          )}
         </div>
 
-        {/* Right: Smart Booking Tips & Calendar Info */}
+        {/* Right: booking protection summary */}
         <div className="glass-panel p-6 rounded-2xl flex flex-col justify-between space-y-4">
           <div>
-            <h3 className="font-bold text-lg text-slate-950 dark:text-white mb-2">Automated Features</h3>
+            <h3 className="font-bold text-lg text-slate-950 dark:text-white mb-2">How booking protection works</h3>
             <p className="text-xs text-slate-400 leading-relaxed mb-4">
-              ViewFlow includes an active collision detection engine that blocks duplicate bookings for the same property.
+              ViewFlow checks new bookings against existing appointments for the same property before confirming.
             </p>
 
             <div className="space-y-3">
-              <div className="p-3.5 rounded-xl bg-slate-800/40 border border-slate-700/50 flex gap-3">
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/50 flex gap-3">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div className="text-xs">
-                  <div className="font-semibold text-white">Double-Booking Guard</div>
+                  <div className="font-semibold text-slate-900 dark:text-white">Double-Booking Guard</div>
                   <div className="text-slate-400 mt-0.5">
                     Warns and blocks any viewing overlapping within 45 minutes of existing appointments.
                   </div>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-slate-800/40 border border-slate-700/50 flex gap-3">
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/50 flex gap-3">
                 <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
                 <div className="text-xs">
-                  <div className="font-semibold text-white">Auto Lead Promotion</div>
+                  <div className="font-semibold text-slate-900 dark:text-white">Auto Lead Promotion</div>
                   <div className="text-slate-400 mt-0.5">
                     Scheduling a viewing automatically advances the lead stage in the Kanban pipeline.
                   </div>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-slate-800/40 border border-slate-700/50 flex gap-3">
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/50 flex gap-3">
                 <CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
                 <div className="text-xs">
-                  <div className="font-semibold text-white">WhatsApp / Email Reminders</div>
+                  <div className="font-semibold text-slate-900 dark:text-white">WhatsApp / Email Reminders</div>
                   <div className="text-slate-400 mt-0.5">
-                    Background cron checks viewings every 10 minutes to notify buyers before visits.
+                    Reminder timing and templates are controlled in Settings → Notifications.
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-gradient-to-r from-blue-900/30 to-indigo-900/30 border border-blue-500/20 text-xs text-slate-300">
-            <span className="font-semibold text-blue-400">Pro Tip:</span> Always log viewing feedback after the client tour to keep deal momentum high.
+          <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-gradient-to-r dark:from-blue-900/30 dark:to-indigo-900/30 border border-blue-200 dark:border-blue-500/20 text-xs text-slate-700 dark:text-slate-300">
+            <span className="font-semibold text-blue-700 dark:text-blue-300">Pro Tip:</span> Always log viewing feedback after the client tour to keep deal momentum high.
           </div>
         </div>
       </div>
@@ -533,10 +672,10 @@ Please let me know if you need any directions or have questions prior to our vis
       {/* Book Viewing Modal */}
       {showBookModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 dark:bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4">
+          <div ref={modalRef} role="dialog" aria-modal="true" aria-label="Book property viewing" tabIndex={-1} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4 outline-none">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="font-bold text-lg text-slate-900 dark:text-slate-950 dark:text-white">Book Property Viewing</h3>
-              <button type="button" aria-label="Close dialog" onClick={() => setShowBookModal(false)} className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+              <button type="button" aria-label="Close dialog" onClick={() => setShowBookModal(false)} className="w-10 h-10 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -669,7 +808,7 @@ Please let me know if you need any directions or have questions prior to our vis
       {/* Post-Viewing Feedback Collection Modal */}
       {feedbackViewing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 dark:bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md p-6 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-2xl relative">
+          <div ref={modalRef} role="dialog" aria-modal="true" aria-label="Viewing feedback" tabIndex={-1} className="bg-white dark:bg-slate-900 w-full max-w-md p-6 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-2xl relative outline-none">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
                 <div className="p-2 rounded-lg bg-amber-500/10 text-amber-500 dark:text-amber-400">

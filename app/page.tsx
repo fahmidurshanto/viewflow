@@ -40,8 +40,8 @@ const PAGE_META: Record<string, { title: string; subtitle: string }> = {
   calendar: { title: 'Viewing Calendar', subtitle: 'Schedule property tours and prevent double bookings automatically.' },
   tasks: { title: 'Tasks & Follow-ups', subtitle: 'Never miss a follow-up call, contract signing, or client inquiry.' },
   pricing: { title: 'Billing & Subscription Plans', subtitle: 'Manage your agency subscription tier, billing frequency, and feature allowances.' },
-  settings: { title: 'Agency Settings & Notifications', subtitle: 'Customize your agency brand, contact information, and automated client messaging preferences.' },
-  docs: { title: 'Documentation', subtitle: 'Guides for properties, pipeline, calendar, billing, and integrations.' },
+  settings: { title: 'Agency Settings', subtitle: 'Brand, notification rules, reminder templates, and test delivery.' },
+  docs: { title: 'Documentation', subtitle: 'Guides for properties, pipeline, calendar, and billing.' },
 };
 
 function MainApp() {
@@ -134,7 +134,7 @@ function MainApp() {
           <button
             type="button"
             onClick={() => setMobileNavOpen(true)}
-            className="p-2 -ml-1 rounded-xl text-slate-600 hover:text-slate-950 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition-colors" aria-label="Open navigation menu"
+            className="w-10 h-10 -ml-1 flex items-center justify-center rounded-xl text-slate-600 hover:text-slate-950 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition-colors" aria-label="Open navigation menu"
             title="Open Navigation Menu"
           >
             <Menu className="w-5 h-5" />
@@ -156,7 +156,7 @@ function MainApp() {
           <NotificationBell onNavigateTab={setActiveTab} />
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-xl text-slate-500 hover:text-slate-950 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60 transition-colors" aria-label="Toggle light or dark mode"
+            className="w-10 h-10 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-950 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60 transition-colors" aria-label="Toggle light or dark mode"
             title="Toggle Light / Dark Mode"
           >
             {theme === 'dark' ? (
@@ -168,7 +168,7 @@ function MainApp() {
           {user && (
             <div 
               onClick={() => setActiveTab('settings')}
-              className="w-7 h-7 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center font-bold text-[10px] text-white cursor-pointer shadow-sm"
+              className="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center font-bold text-[11px] text-white cursor-pointer shadow-sm"
               title={user.name}
             >
               {user.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
@@ -235,7 +235,7 @@ function MainApp() {
         {(!loading || analytics) && (
           <>
             {activeTab === 'dashboard' && (
-              <DashboardView data={analytics} onNavigateTab={setActiveTab} />
+              <DashboardView data={analytics} onNavigateTab={setActiveTab} onRefresh={fetchData} />
             )}
 
             {activeTab === 'properties' && (
