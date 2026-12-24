@@ -442,10 +442,10 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
                 <div className="absolute top-3 left-3 flex gap-2">
                   <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-md backdrop-blur-md force-white ${
                     property.status === 'Available'
-                      ? 'bg-emerald-500/90 text-white'
+                      ? 'bg-emerald-600/95 text-white'
                       : property.status === 'Under Offer'
-                      ? 'bg-amber-500/90 text-white'
-                      : 'bg-rose-500/90 text-white'
+                      ? 'bg-amber-600/95 text-white'
+                      : 'bg-rose-600/95 text-white'
                   }`}>
                     {property.status}
                   </span>
@@ -474,7 +474,7 @@ export const PropertiesView: React.FC<PropertiesViewProps> = ({ properties, onRe
                       e.stopPropagation();
                       handleOpenEdit(property);
                     }}
-                    className="h-10 px-2.5 rounded-xl bg-black/65 hover:bg-black/85 text-blue-100 backdrop-blur-md transition-colors flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer"
+                    className="h-10 px-2.5 rounded-xl bg-black/65 hover:bg-black/85 text-white backdrop-blur-md transition-colors flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer"
                     aria-label={`Edit ${property.title}`}
                   >
                     <Edit2 className="w-4 h-4" />

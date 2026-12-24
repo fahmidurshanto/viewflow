@@ -36,7 +36,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-sm animate-in fade-in duration-200">
       <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="upgrade-modal-title" aria-describedby="upgrade-modal-desc" tabIndex={-1} className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-800 p-6 sm:p-8 overflow-hidden outline-none">
         {/* Glow accent */}
-        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-48 h-48 bg-primary-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
 
         {/* Close Button */}
         <button
@@ -103,7 +103,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
               onClose();
               if (onUpgradeClick) onUpgradeClick();
             }}
-            className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-gradient-to-r from-primary-600 to-indigo-600 hover:from-primary-500 hover:to-indigo-500 text-white text-sm font-semibold shadow-md shadow-primary-500/25 hover:shadow-primary-500/35 transition"
+            className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-sm font-semibold shadow-md shadow-blue-500/25 hover:shadow-blue-500/35 transition"
           >
             <span>Upgrade to {requiredPlan}</span>
             <ArrowRight className="w-4 h-4" />
